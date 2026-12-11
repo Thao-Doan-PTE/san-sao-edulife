@@ -1646,7 +1646,7 @@ button {
       <!-- Team Energy Bar -->
       <div class="energy-card" id="card-energy" role="button" tabindex="0">
         <div class="row-between">
-          <div style="font-weight:800;font-size:13.5px" id="energy-title">⚡ Năng lượng Edulife Hà Nội</div>
+          <div style="font-weight:800;font-size:13.5px" id="energy-title">⚡ Năng lượng Hà Nội</div>
           <div style="font-weight:800;color:var(--g1);font-size:14.5px" class="tabular" id="energy-count">28/40</div>
         </div>
         <div class="energy-track">
@@ -2008,7 +2008,7 @@ button {
           <div id="prof-user-av" style="width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0">MA</div>
           <div>
             <div id="prof-user-name" style="font-size:20px;font-weight:800">Minh Anh</div>
-            <div id="prof-user-sub" style="font-size:12.5px;color:rgba(255,255,255,0.74);margin-top:2px">Thợ săn sao · Edulife Hà Nội</div>
+            <div id="prof-user-sub" style="font-size:12.5px;color:rgba(255,255,255,0.74);margin-top:2px">Thợ săn sao · Hà Nội</div>
             <div style="margin-top:6px"><span class="cloud-pill" id="cloud-mode-pill">🧪 Chế độ Demo cục bộ</span></div>
           </div>
         </div>
@@ -2234,17 +2234,17 @@ button {
         <div class="field-group">
           <label class="label-caps" for="auth-branch">Cơ sở làm việc</label>
           <select id="auth-branch" class="field-input">
-            <option value="Hà Nội">Edulife Hà Nội</option>
-            <option value="Đà Nẵng">Edulife Đà Nẵng</option>
-            <option value="Q10">Edulife Q10</option>
-            <option value="Bình Thạnh">Edulife Bình Thạnh</option>
+            <option value="Hà Nội">Hà Nội</option>
+            <option value="Đà Nẵng">Đà Nẵng</option>
+            <option value="Q10">HCM - Q.10</option>
+            <option value="Bình Thạnh">HCM - Q.BT</option>
           </select>
         </div>
       </div>
 
       <div class="field-group">
-        <label class="label-caps" for="auth-email">Email Edulife</label>
-        <input id="auth-email" class="field-input" type="email" placeholder="ten@edulife.vn">
+        <label class="label-caps" for="auth-email">Email</label>
+        <input id="auth-email" class="field-input" type="email" placeholder="ban@gmail.com">
       </div>
 
       <div class="field-group">
@@ -2471,6 +2471,13 @@ button {
   };
 
   const BRANCHES = ["Hà Nội", "Đà Nẵng", "Q10", "Bình Thạnh"];
+  const BRANCH_LABELS = {
+    "Hà Nội": "Hà Nội",
+    "Đà Nẵng": "Đà Nẵng",
+    "Q10": "HCM - Q.10",
+    "Bình Thạnh": "HCM - Q.BT"
+  };
+  function bLabel(b) { return BRANCH_LABELS[b] || b; }
 
   let toastTimer = null;
   function showToast(msg) {
@@ -2533,7 +2540,7 @@ button {
     const top1 = scopeList[0] || me;
 
     const btnScopeBranch = document.getElementById("btn-scope-branch");
-    if (btnScopeBranch) btnScopeBranch.textContent = `📍 ${myBranch}`;
+    if (btnScopeBranch) btnScopeBranch.textContent = `📍 ${bLabel(myBranch)}`;
     document.querySelectorAll("#home-scope-toggle .scope-btn").forEach(b => {
       b.classList.toggle("on", b.dataset.homeScope === homeScope);
     });
@@ -2542,7 +2549,7 @@ button {
     document.getElementById("home-tickets").textContent = `${state.user.tickets} vé`;
     document.getElementById("home-score").textContent = me.score;
 
-    const scopeSuffix = homeScope === "branch" ? ` tại ${myBranch}` : " toàn hệ thống";
+    const scopeSuffix = homeScope === "branch" ? ` tại ${bLabel(myBranch)}` : " toàn hệ thống";
     const rankNote = document.getElementById("home-rank-note");
     if (meIdx === 0) {
       const lead = scopeList[1] ? me.score - scopeList[1].score : 0;
@@ -2561,13 +2568,13 @@ button {
       homeBubble.textContent = `Huhu còn thiếu ${100 - me.score}đ nữa mới đủ giải tuần!`;
     } else if (meIdx === 0) {
       setMascot("home-mascot-img", "celebrate");
-      homeBubble.textContent = homeScope === "branch" ? `Trùm ${myBranch} rồi đó! 🏆` : "Đỉnh quá! Đang giữ Top 1 toàn hệ thống! 🏆";
+      homeBubble.textContent = homeScope === "branch" ? `Trùm ${bLabel(myBranch)} rồi đó! 🏆` : "Đỉnh quá! Đang giữ Top 1 toàn hệ thống! 🏆";
     } else if ((top1.score - me.score) <= 25) {
       setMascot("home-mascot-img", "cheer");
-      homeBubble.textContent = `Cố lên! 1 bài nữa là Top 1 ${myBranch}!`;
+      homeBubble.textContent = `Cố lên! 1 bài nữa là Top 1 ${bLabel(myBranch)}!`;
     } else {
       setMascot("home-mascot-img", "happy");
-      homeBubble.textContent = `Hôm nay săn thêm sao cho ${myBranch} nhé!`;
+      homeBubble.textContent = `Hôm nay săn thêm sao cho ${bLabel(myBranch)} nhé!`;
     }
 
     // Energy bar: per-branch vs whole system
@@ -2577,7 +2584,7 @@ button {
     const m1 = Math.round(maxE / 2);
     const pct = Math.min(100, (curE / maxE) * 100);
     document.getElementById("energy-title").textContent = homeScope === "branch"
-      ? `⚡ Năng lượng Edulife ${myBranch}`
+      ? `⚡ Năng lượng ${bLabel(myBranch)}`
       : "⚡ Thanh năng lượng toàn hệ thống";
     document.getElementById("energy-count").textContent = `${curE}/${maxE}`;
     document.getElementById("energy-fill").style.width = pct.toFixed(1) + "%";
@@ -2613,7 +2620,7 @@ button {
             ${item.isGold ? `<span class="gold-tag">Vàng</span>` : ""}
           </div>
           <div style="font-size:11.5px;color:var(--ink-60);margin-top:3px">
-            Edulife ${item.branch} · ${item.timeLabel}
+            ${bLabel(item.branch)} · ${item.timeLabel}
           </div>
         </div>
         <div style="text-align:right;flex-shrink:0">
@@ -2704,7 +2711,7 @@ button {
       return `
         <div style="margin-top:8px">
           <div class="row-between" style="font-size:12.5px">
-            <b>Edulife ${b}${b === state.user.branch ? " (Của bạn)" : ""}</b>
+            <b>${bLabel(b)}${b === state.user.branch ? " (Của bạn)" : ""}</b>
             <span class="tabular" style="font-weight:700;color:var(--leaf)">${val}/${bMax}</span>
           </div>
           <div class="branch-race-bar" style="margin-top:4px"><div class="branch-race-fill" style="width:${pct.toFixed(0)}%"></div></div>
@@ -2784,7 +2791,7 @@ button {
     const html = BRANCHES.map(b => `
       <button type="button" class="chip ${form.branch === b ? "on" : ""}" data-branch="${b}">
         ${form.branch === b ? SVG.pin : ""}
-        <span>${b}</span>
+        <span>${bLabel(b)}</span>
       </button>
     `).join("");
     ["branch-chips-step1", "branch-chips-step2"].forEach(id => {
@@ -2837,7 +2844,7 @@ button {
     const { points, bonusK } = calcPoints();
     document.getElementById("reward-preview").textContent = `+${points} sao · +${bonusK}k`;
 
-    document.getElementById("sum-branch").textContent = "Edulife " + form.branch;
+    document.getElementById("sum-branch").textContent = bLabel(form.branch);
     document.getElementById("sum-customer").textContent = form.customer || "Khách hàng mới";
     document.getElementById("sum-stars").textContent = `${form.stars} sao`;
     const crits = [];
@@ -3116,7 +3123,7 @@ button {
       return `
         <div class="podium-col">
           ${av}
-          <div class="podium-name">${item.branch}${item.isMine ? " ★" : ""}</div>
+          <div class="podium-name">${bLabel(item.branch)}${item.isMine ? " ★" : ""}</div>
           <div class="podium-branch">${item.count} thợ săn</div>
           <div class="podium-block ${cls}">
             <b style="font-size:${isFirst ? 22 : 17}px;line-height:1">${rank}</b>
@@ -3133,12 +3140,12 @@ button {
     if (myRankIdx === 0) {
       setMascot("lb-mascot-img", "celebrate");
       lbCard.className = "mascot-coach-card mood-celebrate";
-      lbText.textContent = `Edulife ${state.user.branch} đang dẫn đầu cuộc đua 4 Cơ sở Tuần ${selectedWeek}! 🏆`;
+      lbText.textContent = `${bLabel(state.user.branch)} đang dẫn đầu cuộc đua 4 Cơ sở Tuần ${selectedWeek}! 🏆`;
     } else if (myRankIdx > 0) {
       const gap = branchStats[0].total - branchStats[myRankIdx].total;
       setMascot("lb-mascot-img", "run");
       lbCard.className = "mascot-coach-card mood-cheer";
-      lbText.textContent = `Edulife ${state.user.branch} đang hạng #${myRankIdx + 1} · chỉ cách ${branchStats[0].branch} ${gap} sao! Cả cơ sở tăng tốc nào!`;
+      lbText.textContent = `${bLabel(state.user.branch)} đang hạng #${myRankIdx + 1} · chỉ cách ${bLabel(branchStats[0].branch)} ${gap} sao! Cả cơ sở tăng tốc nào!`;
     }
 
     const maxScore = Math.max(1, branchStats[0].total);
@@ -3148,7 +3155,7 @@ button {
           <div class="row-center" style="gap:10px">
             <b style="font-size:15px;width:20px;color:var(--ink-60)">#${i + 1}</b>
             <div>
-              <b style="font-size:14.5px">Edulife ${b.branch}${b.isMine ? " · Cơ sở của bạn" : ""}</b>
+              <b style="font-size:14.5px">${bLabel(b.branch)}${b.isMine ? " · Cơ sở của bạn" : ""}</b>
               <div style="font-size:11.5px;color:var(--ink-60)">${b.count} thợ săn · TB ${b.avg} sao/người · 🥇 ${b.gold}</div>
             </div>
           </div>
@@ -3178,7 +3185,7 @@ button {
     const filterEl = document.getElementById("lb-branch-filter");
     filterEl.innerHTML = filterBranches.map(b => `
       <button type="button" class="chip ${selectedLbBranch === b ? "on" : ""}" data-lb-branch="${b}">
-        ${b === state.user.branch ? "📍 " : ""}${b}
+        ${b === state.user.branch ? "📍 " : ""}${bLabel(b)}
       </button>
     `).join("");
     filterEl.querySelectorAll("[data-lb-branch]").forEach(btn => {
@@ -3207,7 +3214,7 @@ button {
         <div class="podium-col">
           ${avHtml}
           <div class="podium-name">${person.name}${person.isMe ? " (Bạn)" : ""}</div>
-          <div class="podium-branch">${person.branch}</div>
+          <div class="podium-branch">${bLabel(person.branch)}</div>
           <div class="podium-block ${cls}">
             <b style="font-size:${isFirst ? 22 : 17}px;line-height:1">${rank}</b>
             <span style="font-size:11.5px;font-weight:700;margin-top:2px;color:${isFirst ? "var(--ink)" : "var(--g1)"}" class="tabular">${person.score} sao</span>
@@ -3263,7 +3270,7 @@ button {
             <span class="avatar-badge" style="background:${p.color}">${p.initials}</span>
             <div style="min-width:0">
               <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${p.name}${p.isMe ? " · Bạn" : ""}</div>
-              <div style="font-size:11.5px;color:var(--ink-60)">Edulife ${p.branch} · ${p.gold} bài vàng</div>
+              <div style="font-size:11.5px;color:var(--ink-60)">${bLabel(p.branch)} · ${p.gold} bài vàng</div>
             </div>
           </div>
           <b style="color:var(--leaf);font-size:14px;flex-shrink:0" class="tabular">${p.score} sao</b>
@@ -3472,7 +3479,7 @@ button {
     const me = state.weeks[1].find(x => x.isMe) || state.weeks[1][0];
     document.getElementById("prof-user-name").textContent = state.user.name;
     document.getElementById("prof-user-av").textContent = getInitials(state.user.name);
-    document.getElementById("prof-user-sub").textContent = `${state.user.role === "admin" ? "Admin BTC" : "Thợ săn sao"} · Edulife ${state.user.branch}`;
+    document.getElementById("prof-user-sub").textContent = `${state.user.role === "admin" ? "Admin BTC" : "Thợ săn sao"} · ${bLabel(state.user.branch)}`;
     const cloudPill = document.getElementById("cloud-mode-pill");
     if (cloudPill) {
       cloudPill.textContent = isCloudMode ? "☁️ Đã kết nối Supabase" : "🧪 Chế độ Demo cục bộ";
@@ -3776,7 +3783,7 @@ button {
     }
     const rows = [["Hang", "Tho san", "Co so", "Diem sao", "Review vang", "Thuong (VND)", "Dat nguong 100d"]];
     sorted.forEach((p, idx) => {
-      rows.push([idx + 1, p.name, "Edulife " + p.branch, p.score, p.gold, p.score * 2000, p.score >= 100 ? "Dat" : "Chua dat"]);
+      rows.push([idx + 1, p.name, bLabel(p.branch), p.score, p.gold, p.score * 2000, p.score >= 100 ? "Dat" : "Chua dat"]);
     });
     const csv = "\uFEFF" + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
@@ -3823,7 +3830,7 @@ button {
     const admBranchEl = document.getElementById("admin-branch-filter");
     if (admBranchEl) {
       admBranchEl.innerHTML = ["Tất cả", ...BRANCHES].map(b => `
-        <button type="button" class="chip ${adminBranchFilter === b ? "on" : ""}" data-adm-branch="${b}">${b}</button>
+        <button type="button" class="chip ${adminBranchFilter === b ? "on" : ""}" data-adm-branch="${b}">${bLabel(b)}</button>
       `).join("");
       admBranchEl.querySelectorAll("[data-adm-branch]").forEach(btn => {
         btn.addEventListener("click", () => {
@@ -3851,7 +3858,7 @@ button {
             <div class="row-between">
               <div>
                 <b style="font-size:14px">${item.hunterName || "Minh Anh"}</b>
-                <span style="font-size:12px;color:var(--ink-60)"> · Edulife ${item.branch}</span>
+                <span style="font-size:12px;color:var(--ink-60)"> · ${bLabel(item.branch)}</span>
               </div>
               <b style="color:var(--leaf);font-size:14px" class="tabular">+${item.points} sao</b>
             </div>
@@ -3960,7 +3967,7 @@ button {
     openAuthOverlay("login");
   });
 
-  const ADMIN_EMAILS = ["thaodoan.mkt@gmail.com"];
+  const ADMIN_EMAILS = ["thaodoan.mkt@gmail.com", "linhntedulife@gmail.com"];
 
   async function syncFromSupabase() {
     if (!isCloudMode || !sb || !currentSession) return;
