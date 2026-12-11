@@ -1237,7 +1237,258 @@ button {
   opacity: 1;
   transform: translate(-50%, 0);
 }
+
+/* ==================== 6. ADMIN BTC SCREEN ==================== */
+.admin-hero {
+  background: linear-gradient(160deg, #10240A 0%, #183611 100%);
+  color: var(--white);
+  padding: 18px 18px 24px;
+  border-radius: 0 0 34px 34px;
+}
+
+.admin-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 800;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 200, 61, 0.16);
+  border: 1px solid rgba(255, 200, 61, 0.35);
+  color: var(--g1);
+}
+
+.admin-tabs {
+  margin-top: 14px;
+  background: rgba(255, 255, 255, 0.11);
+  border-radius: 14px;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+}
+
+.admin-tab {
+  padding: 9px 6px;
+  border-radius: 10px;
+  font-size: 12px;
+  font-weight: 800;
+  color: rgba(255, 255, 255, 0.72);
+  transition: all 0.16s ease;
+}
+
+.admin-tab.on {
+  background: var(--white);
+  color: var(--ink);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+}
+
+.admin-body {
+  padding: 16px 18px 0;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-panel {
+  display: none;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.admin-panel.active {
+  display: flex;
+}
+
+.admin-review-card {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-top: 2px;
+}
+
+.btn-approve {
+  height: 40px;
+  border-radius: 12px;
+  background: var(--leaf);
+  color: var(--white);
+  font-weight: 800;
+  font-size: 13px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: filter 0.15s ease, transform 0.12s ease;
+}
+
+.btn-approve:hover { filter: brightness(1.06); }
+.btn-approve:active { transform: scale(0.97); }
+
+.btn-reject {
+  height: 40px;
+  border-radius: 12px;
+  background: #FDECEB;
+  color: var(--danger);
+  font-weight: 800;
+  font-size: 13px;
+  border: 1px solid rgba(201, 59, 43, 0.22);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  transition: background 0.15s ease, transform 0.12s ease;
+}
+
+.btn-reject:hover { background: #FBD9D6; }
+.btn-reject:active { transform: scale(0.97); }
+
+.status-badge.rejected {
+  background: #FDECEB;
+  color: var(--danger);
+}
+
+.admin-entry-btn {
+  width: 100%;
+  padding: 13px 15px;
+  border-radius: 18px;
+  background: linear-gradient(135deg, var(--forest), var(--ink));
+  color: var(--white);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  box-shadow: 0 10px 24px -12px rgba(16, 36, 10, 0.55);
+}
+
+.pending-pill {
+  background: var(--danger);
+  color: var(--white);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 3px 9px;
+  border-radius: 999px;
+}
+
+.stepper-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+
+.stepper-btn {
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
+  background: var(--mint);
+  color: var(--ink);
+  font-weight: 900;
+  font-size: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* ==================== 7. AUTH OVERLAY (LOGIN / REGISTER) ==================== */
+.auth-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  display: none;
+  justify-content: center;
+  background:
+    radial-gradient(880px 520px at 14% 0%, rgba(56, 118, 29, 0.34) 0%, transparent 62%),
+    var(--forest-deep);
+  overflow-y: auto;
+}
+
+.auth-overlay.open {
+  display: flex;
+}
+
+.auth-shell {
+  width: 100%;
+  max-width: var(--app-max);
+  min-height: 100dvh;
+  padding: 28px 20px 36px;
+  background: linear-gradient(170deg, var(--forest) 0%, var(--ink) 46%, var(--mint) 46%, var(--mint) 100%);
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.auth-head {
+  text-align: center;
+  color: var(--white);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+}
+
+.auth-tabs {
+  background: var(--mint-light);
+  border-radius: 14px;
+  padding: 4px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  margin-bottom: 14px;
+}
+
+.auth-tab {
+  padding: 10px 8px;
+  border-radius: 11px;
+  font-size: 13px;
+  font-weight: 800;
+  color: var(--ink-60);
+  transition: all 0.16s ease;
+}
+
+.auth-tab.on {
+  background: var(--ink);
+  color: var(--white);
+}
+
+.auth-error {
+  display: none;
+  background: #FDECEB;
+  color: var(--danger);
+  font-size: 12.5px;
+  font-weight: 700;
+  padding: 10px 12px;
+  border-radius: 12px;
+  border: 1px solid rgba(201, 59, 43, 0.22);
+}
+
+.auth-error.show { display: block; }
+
+.cloud-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11px;
+  font-weight: 700;
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  color: rgba(255, 255, 255, 0.9);
+}
+
 </style>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  window.EDULIFE_SUPABASE = {
+    url: "https://osghypawiywzolqrwwnb.supabase.co",
+    anonKey: "sb_publishable_vIMtKEBKGKYCOyFcSDXHCQ_jjxvetXl"
+  };
+</script>
 </head>
 <body>
 
@@ -1252,11 +1503,11 @@ button {
         <div>
           <div class="greeting-sub"><span>Chào thợ săn Sao</span><span class="wave-hand">👋</span></div>
           <div class="greeting-name-row">
-            <div class="greeting-name">Minh Anh</div>
+            <div class="greeting-name" id="home-user-name">Minh Anh</div>
             <span class="greeting-sparkle">✨</span>
           </div>
         </div>
-        <div class="row-center" style="gap:8px">
+        <div class="row-center" style="gap:7px">
           <button class="glass-pill" id="btn-open-wheel" aria-label="Mở vòng quay thưởng">
             <span>🎡</span>
             <span id="home-tickets" class="tabular">3 vé</span>
@@ -1264,6 +1515,10 @@ button {
           <button class="glass-pill notif-wrap" id="btn-open-notifs" style="width:36px;padding:0;justify-content:center" aria-label="Thông báo">
             <span>🔔</span>
             <span class="notif-dot" id="notif-dot"></span>
+          </button>
+          <button class="glass-pill notif-wrap" id="btn-header-admin" style="width:36px;padding:0;justify-content:center" title="Trang Admin BTC" aria-label="Mở trang Admin BTC">
+            <span>🛡️</span>
+            <span class="notif-dot" id="admin-pending-dot"></span>
           </button>
         </div>
       </div>
@@ -1620,10 +1875,11 @@ button {
     <div class="profile-hero">
       <div class="row-between">
         <div class="row-center" style="gap:14px">
-          <div style="width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0">MA</div>
+          <div id="prof-user-av" style="width:58px;height:58px;border-radius:20px;background:linear-gradient(135deg,var(--g1),var(--g2));color:var(--ink);display:flex;align-items:center;justify-content:center;font-weight:800;font-size:20px;flex-shrink:0">MA</div>
           <div>
-            <div style="font-size:20px;font-weight:800">Minh Anh</div>
-            <div style="font-size:12.5px;color:rgba(255,255,255,0.74);margin-top:2px">Thợ săn sao · Edulife Hà Nội</div>
+            <div id="prof-user-name" style="font-size:20px;font-weight:800">Minh Anh</div>
+            <div id="prof-user-sub" style="font-size:12.5px;color:rgba(255,255,255,0.74);margin-top:2px">Thợ săn sao · Edulife Hà Nội</div>
+            <div style="margin-top:6px"><span class="cloud-pill" id="cloud-mode-pill">🧪 Chế độ Demo cục bộ</span></div>
           </div>
         </div>
         <div class="mascot-orb bob" style="width:62px;height:62px;padding:3px">
@@ -1660,13 +1916,131 @@ button {
         <span>Quay thưởng thôi nào! (<span id="prof-wheel-cnt">3</span> vé)</span>
       </button>
 
+      <button class="admin-entry-btn" id="btn-prof-admin">
+        <span class="row-center" style="gap:10px">
+          <span style="font-size:20px">🛡️</span>
+          <span style="text-align:left">
+            <b style="display:block;font-size:14px">Trang Admin BTC</b>
+            <span style="font-size:11.5px;color:rgba(255,255,255,0.72)">Duyệt bài, chỉnh mốc quà & xuất Excel</span>
+          </span>
+        </span>
+        <span class="pending-pill tabular" id="prof-admin-pending">0 chờ duyệt</span>
+      </button>
+
       <div class="section-head">
         <div class="section-title">Lịch sử nộp review</div>
         <span class="label-caps" id="prof-count">0 bài</span>
       </div>
       <div class="activity-list" id="profile-history-list"></div>
 
-      <button class="btn-secondary" id="btn-reset-demo" style="margin-top:6px;color:var(--ink-60)">Khôi phục dữ liệu mẫu</button>
+      <button class="btn-secondary" id="btn-logout">🚪 Đăng xuất / Đổi tài khoản</button>
+      <button class="btn-secondary" id="btn-reset-demo" style="color:var(--ink-60)">Khôi phục dữ liệu mẫu</button>
+    </div>
+  </section>
+
+  <!-- ==================== 6. ADMIN BTC SCREEN ==================== -->
+  <section id="screen-admin" class="screen" aria-label="Trang Admin BTC">
+    <div class="admin-hero">
+      <div class="row-between">
+        <button class="glass-pill" id="btn-admin-exit" style="height:34px;font-size:12px">← Thợ săn</button>
+        <span class="admin-badge">🛡️ CHẾ ĐỘ ADMIN BTC</span>
+      </div>
+
+      <div class="row-between" style="margin-top:16px">
+        <div>
+          <div style="font-size:21px;font-weight:900;letter-spacing:-0.02em">Quản trị Săn Sao</div>
+          <div style="font-size:12.5px;color:rgba(255,255,255,0.76);margin-top:3px" id="admin-hero-sub">Còn 0 bài đang chờ BTC duyệt nóng!</div>
+        </div>
+        <div class="mascot-orb bob" style="width:66px;height:66px;padding:3px">
+          <img id="admin-mascot-img" class="mascot-img js-mascot" alt="Mascot BTC" style="width:100%;height:100%">
+        </div>
+      </div>
+
+      <div class="profile-stats">
+        <div class="p-stat">
+          <b class="tabular" id="adm-stat-pending">0</b>
+          <span>Chờ duyệt</span>
+        </div>
+        <div class="p-stat">
+          <b class="tabular" id="adm-stat-approved">0</b>
+          <span>Đã duyệt</span>
+        </div>
+        <div class="p-stat">
+          <b class="tabular" id="adm-stat-energy">92/150</b>
+          <span>Năng lượng</span>
+        </div>
+      </div>
+
+      <div class="admin-tabs" id="admin-tabs">
+        <button class="admin-tab on" data-admin-tab="queue">Duyệt bài</button>
+        <button class="admin-tab" data-admin-tab="campaign">Chiến dịch</button>
+        <button class="admin-tab" data-admin-tab="report">Báo cáo</button>
+      </div>
+    </div>
+
+    <div class="admin-body">
+      <!-- TAB 1: REVIEW APPROVAL QUEUE -->
+      <div class="admin-panel active" id="admin-panel-queue">
+        <div class="chip-wrap" id="admin-status-filter" style="margin-top:0">
+          <button class="chip on" data-adm-status="pending">⏳ Chờ duyệt</button>
+          <button class="chip" data-adm-status="approved">✅ Đã duyệt</button>
+          <button class="chip" data-adm-status="rejected">❌ Từ chối</button>
+        </div>
+        <div id="admin-review-list" style="display:flex;flex-direction:column;gap:11px"></div>
+      </div>
+
+      <!-- TAB 2: CAMPAIGN & ENERGY CONTROLS -->
+      <div class="admin-panel" id="admin-panel-campaign">
+        <div class="card" style="display:flex;flex-direction:column;gap:14px">
+          <div class="label-caps">Điều chỉnh thanh năng lượng tập thể</div>
+          <div class="row-between">
+            <div>
+              <b style="font-size:14px">⚡ Năng lượng hiện tại</b>
+              <div style="font-size:12px;color:var(--ink-60)">Mốc quà: 75 (+2 quà) · 150 (+2 quà)</div>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="stepper-btn" id="adm-energy-minus">−</button>
+              <b class="tabular" style="min-width:44px;text-align:center" id="adm-energy-val">92</b>
+              <button type="button" class="stepper-btn" id="adm-energy-plus">+</button>
+            </div>
+          </div>
+
+          <div style="height:1px;background:var(--ink-06)"></div>
+
+          <div class="row-between">
+            <div>
+              <b style="font-size:14px">🥇 Giới hạn Review vàng / tuần</b>
+              <div style="font-size:12px;color:var(--ink-60)">Mỗi thợ săn tối đa mỗi tuần</div>
+            </div>
+            <div class="stepper-row">
+              <button type="button" class="stepper-btn" id="adm-gold-minus">−</button>
+              <b class="tabular" style="min-width:44px;text-align:center" id="adm-gold-max">6</b>
+              <button type="button" class="stepper-btn" id="adm-gold-plus">+</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="card">
+          <div style="font-weight:800;font-size:14px;margin-bottom:8px">🎁 Trạng thái mốc quà tuần 1</div>
+          <div style="display:flex;flex-direction:column;gap:8px;font-size:13px" id="adm-milestone-status"></div>
+        </div>
+      </div>
+
+      <!-- TAB 3: REPORT & CSV EXPORT -->
+      <div class="admin-panel" id="admin-panel-report">
+        <button class="btn-primary" id="btn-export-csv">
+          <span>📥</span>
+          <span>Xuất báo cáo Excel (.csv)</span>
+        </button>
+
+        <div class="card" style="padding:14px">
+          <div class="row-between" style="margin-bottom:10px">
+            <b style="font-size:14px">Tổng hợp thưởng Tuần 1</b>
+            <span class="label-caps" id="adm-total-payout">0đ</span>
+          </div>
+          <div id="adm-report-rows" style="display:flex;flex-direction:column;gap:8px"></div>
+        </div>
+      </div>
     </div>
   </section>
 
@@ -1697,6 +2071,58 @@ button {
     </div>
   </nav>
 
+</div>
+
+<!-- ==================== AUTH OVERLAY (LOGIN / REGISTER) ==================== -->
+<div class="auth-overlay" id="auth-overlay" aria-label="Đăng nhập Săn Sao Edulife">
+  <div class="auth-shell">
+    <div class="auth-head">
+      <div class="campaign-date" style="margin-bottom:0">LIFEGROUP · 14/12/2026 – 10/01/2027</div>
+      <div class="mascot-orb bob" style="width:104px;height:104px;margin-top:4px">
+        <img id="auth-mascot-img" class="mascot-img js-mascot" alt="Mascot Ngôi Sao Life" style="width:100%;height:100%">
+      </div>
+      <div style="font-size:23px;font-weight:900;letter-spacing:-0.02em;margin-top:4px">SĂN SAO EDULIFE</div>
+      <div style="font-size:13px;color:#FFF4CC;font-weight:600">Chào thợ săn Sao <span class="wave-hand">👋</span> Vào săn sao thôi nào!</div>
+    </div>
+
+    <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+      <div class="auth-tabs" id="auth-tabs">
+        <button type="button" class="auth-tab on" data-auth-mode="login">Đăng nhập</button>
+        <button type="button" class="auth-tab" data-auth-mode="register">Tạo tài khoản</button>
+      </div>
+
+      <div class="auth-error" id="auth-error"></div>
+
+      <div id="auth-register-fields" style="display:none;flex-direction:column;gap:12px">
+        <div class="field-group">
+          <label class="label-caps" for="auth-name">Họ và tên</label>
+          <input id="auth-name" class="field-input" type="text" placeholder="VD: Nguyễn Minh Anh">
+        </div>
+        <div class="field-group">
+          <label class="label-caps" for="auth-branch">Cơ sở làm việc</label>
+          <select id="auth-branch" class="field-input">
+            <option value="Hà Nội">Edulife Hà Nội</option>
+            <option value="Đà Nẵng">Edulife Đà Nẵng</option>
+            <option value="Q10">Edulife Q10</option>
+            <option value="Bình Thạnh">Edulife Bình Thạnh</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="field-group">
+        <label class="label-caps" for="auth-email">Email Edulife</label>
+        <input id="auth-email" class="field-input" type="email" placeholder="ten@edulife.vn">
+      </div>
+
+      <div class="field-group">
+        <label class="label-caps" for="auth-password">Mật khẩu</label>
+        <input id="auth-password" class="field-input" type="password" placeholder="Tối thiểu 6 ký tự">
+      </div>
+
+      <button type="button" class="btn-primary" id="btn-auth-submit" style="margin-top:4px">Vào săn sao ngay!</button>
+      <button type="button" class="btn-secondary" id="btn-auth-demo">🎮 Dùng thử nhanh (Chế độ Demo)</button>
+    </div>
+  </div>
 </div>
 
 <!-- ==================== MODAL BACKDROP ==================== -->
@@ -1743,7 +2169,7 @@ button {
     img.src = MASCOT_DATA_URI;
   });
 
-  const STORAGE_KEY = "san_sao_edulife_state_v2";
+  const STORAGE_KEY = "san_sao_edulife_state_v3";
 
   const DEFAULT_STATE = {
     user: {
@@ -1786,6 +2212,8 @@ button {
       },
       {
         id: "rv-101",
+        hunterId: "me",
+        hunterName: "Minh Anh",
         branch: "Hà Nội",
         customer: "Phạm Đức Anh",
         stars: 5,
@@ -1796,6 +2224,36 @@ button {
         bonusK: 40,
         status: "pending",
         timeLabel: "Hôm qua · 11:05"
+      },
+      {
+        id: "rv-104",
+        hunterId: "quoctuan",
+        hunterName: "Quốc Tuấn",
+        branch: "Q10",
+        customer: "Võ Hoàng Yến",
+        stars: 5,
+        len30: true,
+        hasPhoto: true,
+        isGold: true,
+        points: 30,
+        bonusK: 60,
+        status: "pending",
+        timeLabel: "Hôm nay · 10:22"
+      },
+      {
+        id: "rv-105",
+        hunterId: "lanngoc",
+        hunterName: "Lan Ngọc",
+        branch: "Đà Nẵng",
+        customer: "Đặng Minh Quân",
+        stars: 5,
+        len30: true,
+        hasPhoto: false,
+        isGold: false,
+        points: 15,
+        bonusK: 30,
+        status: "pending",
+        timeLabel: "Hôm nay · 08:50"
       }
     ],
     notifications: [
@@ -1924,6 +2382,7 @@ button {
     const me = sorted[meIdx];
     const top1 = sorted[0];
 
+    document.getElementById("home-user-name").textContent = state.user.name;
     document.getElementById("home-tickets").textContent = `${state.user.tickets} vé`;
     document.getElementById("home-score").textContent = me.score;
 
@@ -1971,13 +2430,16 @@ button {
       dotsEl.appendChild(d);
     }
 
-    document.getElementById("home-recent-list").innerHTML = state.history.slice(0, 3).map(renderActivityCard).join("");
+    const myHistory = state.history.filter(x => !x.hunterId || x.hunterId === "me");
+    document.getElementById("home-recent-list").innerHTML = myHistory.slice(0, 3).map(renderActivityCard).join("");
   }
 
   function renderActivityCard(item) {
     const statusHtml = item.status === "approved"
       ? `<span class="status-badge approved">Đã duyệt</span>`
-      : `<span class="status-badge pending">Chờ duyệt</span>`;
+      : item.status === "rejected"
+        ? `<span class="status-badge rejected">Từ chối</span>`
+        : `<span class="status-badge pending">Chờ duyệt</span>`;
     return `
       <div class="card activity-item">
         <div style="min-width:0">
@@ -2342,6 +2804,8 @@ button {
 
     state.history.unshift({
       id: "rv-" + Date.now(),
+      hunterId: "me",
+      hunterName: state.user.name,
       branch: form.branch,
       customer: form.customer || "Khách hàng mới",
       stars: form.stars,
@@ -2350,7 +2814,9 @@ button {
       isGold: form.isGold,
       points,
       bonusK,
+      proofDataUrl: form.proofDataUrl || null,
       status: "pending",
+      counted: true,
       timeLabel: "Vừa xong"
     });
 
@@ -2362,6 +2828,7 @@ button {
     });
     state.unreadNotifs += 1;
     saveState();
+    cloudSubmitReview(state.history[0]);
 
     form.proofDataUrl = null;
     uploadPlaceholder.style.display = "block";
@@ -2617,14 +3084,28 @@ button {
   });
 
   // ==================== PROFILE & LUCKY WHEEL ====================
+  function getInitials(name) {
+    const parts = (name || "NV").trim().split(/\s+/);
+    if (parts.length === 1) return parts[0].slice(0, 2).toUpperCase();
+    return (parts[parts.length - 2][0] + parts[parts.length - 1][0]).toUpperCase();
+  }
+
   function renderProfile() {
-    const me = state.weeks[1].find(x => x.isMe);
+    const me = state.weeks[1].find(x => x.isMe) || state.weeks[1][0];
+    document.getElementById("prof-user-name").textContent = state.user.name;
+    document.getElementById("prof-user-av").textContent = getInitials(state.user.name);
+    document.getElementById("prof-user-sub").textContent = `${state.user.role === "admin" ? "Admin BTC" : "Thợ săn sao"} · Edulife ${state.user.branch}`;
+    const cloudPill = document.getElementById("cloud-mode-pill");
+    if (cloudPill) {
+      cloudPill.textContent = isCloudMode ? "☁️ Đã kết nối Supabase" : "🧪 Chế độ Demo cục bộ";
+    }
     document.getElementById("prof-score").textContent = `${me.score} sao`;
     document.getElementById("prof-bonus").textContent = `${me.score * 2}k`;
     document.getElementById("prof-tickets").textContent = `${state.user.tickets} vé`;
     document.getElementById("prof-wheel-cnt").textContent = state.user.tickets;
-    document.getElementById("prof-count").textContent = `${state.history.length} bài`;
-    document.getElementById("profile-history-list").innerHTML = state.history.map(renderActivityCard).join("");
+    const myHistProf = state.history.filter(x => !x.hunterId || x.hunterId === "me");
+    document.getElementById("prof-count").textContent = `${myHistProf.length} bài`;
+    document.getElementById("profile-history-list").innerHTML = myHistProf.map(renderActivityCard).join("");
     const sortedW1 = getWeek1Sorted();
     const isTop1 = sortedW1[0] && sortedW1[0].isMe;
     const pCard = document.getElementById("prof-mascot-card");
@@ -2756,16 +3237,572 @@ button {
     showToast("Đã khôi phục dữ liệu mẫu.");
   });
 
+
+  // ==================== 6. ADMIN BTC LOGIC ====================
+  let adminTab = "queue";
+  let adminStatusFilter = "pending";
+
+  function openAdminScreen() {
+    switchScreen("admin");
+  }
+
+  document.getElementById("btn-header-admin").addEventListener("click", openAdminScreen);
+  document.getElementById("btn-prof-admin").addEventListener("click", openAdminScreen);
+  document.getElementById("btn-admin-exit").addEventListener("click", () => switchScreen("home"));
+
+  document.querySelectorAll("#admin-tabs .admin-tab").forEach(btn => {
+    btn.addEventListener("click", () => {
+      adminTab = btn.dataset.adminTab;
+      document.querySelectorAll("#admin-tabs .admin-tab").forEach(b => b.classList.toggle("on", b.dataset.adminTab === adminTab));
+      document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
+      document.getElementById("admin-panel-" + adminTab).classList.add("active");
+      renderAdmin();
+    });
+  });
+
+  document.querySelectorAll("#admin-status-filter .chip").forEach(btn => {
+    btn.addEventListener("click", () => {
+      adminStatusFilter = btn.dataset.admStatus;
+      document.querySelectorAll("#admin-status-filter .chip").forEach(b => b.classList.toggle("on", b.dataset.admStatus === adminStatusFilter));
+      renderAdmin();
+    });
+  });
+
+  document.getElementById("adm-energy-minus").addEventListener("click", () => {
+    state.energy = Math.max(0, state.energy - 5);
+    saveState();
+    cloudUpdateSettings();
+    renderAll();
+  });
+  document.getElementById("adm-energy-plus").addEventListener("click", () => {
+    state.energy = Math.min(state.energyMax, state.energy + 5);
+    saveState();
+    cloudUpdateSettings();
+    renderAll();
+  });
+  document.getElementById("adm-gold-minus").addEventListener("click", () => {
+    state.goldMax = Math.max(1, state.goldMax - 1);
+    saveState();
+    renderAll();
+  });
+  document.getElementById("adm-gold-plus").addEventListener("click", () => {
+    state.goldMax = Math.min(12, state.goldMax + 1);
+    saveState();
+    renderAll();
+  });
+
+  function approveReview(id) {
+    const item = state.history.find(x => x.id === id);
+    if (!item || item.status === "approved") return;
+    item.status = "approved";
+    item.rejectReason = "";
+
+    const hunter = state.weeks[1].find(w => w.id === (item.hunterId || "me"));
+    if (hunter && !item.counted) {
+      hunter.score += item.points;
+      if (item.isGold) hunter.gold += 1;
+      item.counted = true;
+      state.energy = Math.min(state.energyMax, state.energy + 1);
+    }
+
+    if (!item.hunterId || item.hunterId === "me") {
+      state.notifications.unshift({
+        title: `BTC đã duyệt bài ${item.customer}!`,
+        body: `Chính thức cộng +${item.points} sao (+${item.bonusK}k) vào điểm tuần 1.`,
+        time: "Vừa xong",
+        unread: true
+      });
+      state.unreadNotifs += 1;
+    }
+
+    saveState();
+    renderAll();
+    cloudApproveReview(item);
+    showToast(`✅ Đã duyệt bài ${item.customer} (+${item.points} sao)`);
+  }
+
+  function openRejectModal(id) {
+    const item = state.history.find(x => x.id === id);
+    if (!item) return;
+    const reasons = ["Quá thời hạn 24h", "Ảnh mờ / thiếu ngày đăng", "Nội dung chưa đủ 30 chữ", "Trùng bài đã nộp"];
+    openModal(`
+      <div class="row-between" style="margin-bottom:12px">
+        <b style="font-size:16px">Từ chối bài ${item.customer}</b>
+        <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
+      </div>
+      <div style="font-size:13px;color:var(--ink-60);margin-bottom:10px">Chọn lý do gửi lại cho thợ săn:</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        ${reasons.map(r => `<button type="button" class="btn-secondary" data-rej-reason="${r}">${r}</button>`).join("")}
+      </div>
+    `);
+    modalContent.querySelectorAll("[data-rej-reason]").forEach(btn => {
+      btn.addEventListener("click", () => {
+        const reason = btn.dataset.rejReason;
+        item.status = "rejected";
+        item.rejectReason = reason;
+        const hunter = state.weeks[1].find(w => w.id === (item.hunterId || "me"));
+        if (hunter && item.counted) {
+          hunter.score = Math.max(0, hunter.score - item.points);
+          if (item.isGold) hunter.gold = Math.max(0, hunter.gold - 1);
+          item.counted = false;
+        }
+        if (!item.hunterId || item.hunterId === "me") {
+          state.notifications.unshift({
+            title: `Bài ${item.customer} chưa được duyệt`,
+            body: `Lý do: ${reason}.`,
+            time: "Vừa xong",
+            unread: true
+          });
+          state.unreadNotifs += 1;
+        }
+        closeModal();
+        saveState();
+        renderAll();
+        cloudRejectReview(item, reason);
+        showToast(`Đã từ chối bài (${reason})`);
+      });
+    });
+  }
+
+  function openProofModal(item) {
+    const fallbackSvg = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(
+      `<svg xmlns="http://www.w3.org/2000/svg" width="420" height="220" viewBox="0 0 420 220">
+        <rect width="420" height="220" rx="16" fill="#FFFFFF"/>
+        <rect width="420" height="52" rx="16" fill="#183611"/>
+        <text x="20" y="32" fill="#FFC83D" font-family="sans-serif" font-size="15" font-weight="700">Google Maps · Edulife ${item.branch}</text>
+        <text x="24" y="92" fill="#10240A" font-family="sans-serif" font-size="15" font-weight="700">${item.customer}</text>
+        <text x="24" y="114" fill="#FF9F1C" font-family="sans-serif" font-size="16">${"★".repeat(item.stars)}</text>
+        <text x="24" y="146" fill="#10240A" font-family="sans-serif" font-size="13">Ảnh chụp minh chứng đánh giá Google Maps (${item.timeLabel}).</text>
+      </svg>`
+    );
+    openModal(`
+      <div class="row-between" style="margin-bottom:12px">
+        <b style="font-size:16px">Ảnh minh chứng · ${item.customer}</b>
+        <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
+      </div>
+      <img src="${item.proofDataUrl || fallbackSvg}" alt="Ảnh minh chứng" style="width:100%;border-radius:16px;border:1px solid var(--ink-12)">
+      <div style="font-size:12.5px;color:var(--ink-60);margin-top:10px">
+        Thợ săn: <b>${item.hunterName || "Minh Anh"}</b> · Cơ sở: <b>${item.branch}</b> · Tạm tính: <b>+${item.points} sao</b>
+      </div>
+      <button class="btn-primary" style="margin-top:14px" onclick="document.getElementById('modal-backdrop').classList.remove('open')">Đóng</button>
+    `);
+  }
+
+  document.getElementById("btn-export-csv").addEventListener("click", () => {
+    const sorted = getWeek1Sorted();
+    const rows = [["Hang", "Tho san", "Co so", "Diem sao", "Review vang", "Thuong (VND)", "Dat nguong 100d"]];
+    sorted.forEach((p, idx) => {
+      rows.push([idx + 1, p.name, "Edulife " + p.branch, p.score, p.gold, p.score * 2000, p.score >= 100 ? "Dat" : "Chua dat"]);
+    });
+    const csv = "\uFEFF" + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = "bao-cao-san-sao-edulife-tuan-1.csv";
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    URL.revokeObjectURL(url);
+    showToast("📥 Đã tải xuống file báo cáo Excel (.csv)!");
+  });
+
+  function renderAdmin() {
+    const pendingList = state.history.filter(x => x.status === "pending");
+    const approvedList = state.history.filter(x => x.status === "approved");
+
+    // Update entry badges on Home & Profile
+    const dot = document.getElementById("admin-pending-dot");
+    if (dot) dot.style.display = pendingList.length > 0 ? "block" : "none";
+    const profPill = document.getElementById("prof-admin-pending");
+    if (profPill) {
+      profPill.textContent = pendingList.length > 0 ? `${pendingList.length} chờ duyệt` : "Đã duyệt hết";
+      profPill.style.background = pendingList.length > 0 ? "var(--danger)" : "var(--leaf)";
+    }
+
+    // Admin hero stats & mascot
+    document.getElementById("adm-stat-pending").textContent = pendingList.length;
+    document.getElementById("adm-stat-approved").textContent = approvedList.length;
+    document.getElementById("adm-stat-energy").textContent = `${state.energy}/${state.energyMax}`;
+
+    const heroSub = document.getElementById("admin-hero-sub");
+    if (pendingList.length > 0) {
+      setMascot("admin-mascot-img", "cheer");
+      heroSub.textContent = `Còn ${pendingList.length} bài đang chờ BTC duyệt nóng!`;
+    } else {
+      setMascot("admin-mascot-img", "celebrate");
+      heroSub.textContent = "Sạch bóng bài tồn! BTC duyệt quá đỉnh!";
+    }
+
+    // Tab 1: Review list
+    const filtered = state.history.filter(x => x.status === adminStatusFilter);
+    const listEl = document.getElementById("admin-review-list");
+    if (filtered.length === 0) {
+      listEl.innerHTML = `<div class="card" style="text-align:center;padding:24px;color:var(--ink-60);font-size:13px;font-weight:600">Không có bài nào ở mục này.</div>`;
+    } else {
+      listEl.innerHTML = filtered.map(item => {
+        const tags = [];
+        if (item.len30) tags.push("≥30 chữ");
+        if (item.hasPhoto) tags.push("Có ảnh");
+        if (item.isGold) tags.push("🥇 Vàng");
+        return `
+          <div class="card admin-review-card">
+            <div class="row-between">
+              <div>
+                <b style="font-size:14px">${item.hunterName || "Minh Anh"}</b>
+                <span style="font-size:12px;color:var(--ink-60)"> · Edulife ${item.branch}</span>
+              </div>
+              <b style="color:var(--leaf);font-size:14px" class="tabular">+${item.points} sao</b>
+            </div>
+            <div style="font-size:12.5px;color:var(--ink-80)">
+              Khách: <b>${item.customer}</b> · ${"★".repeat(item.stars)} · ${item.timeLabel}
+            </div>
+            <div class="row-between">
+              <span style="font-size:11.5px;color:var(--ink-60)">${tags.join(" · ") || "Cơ bản"}</span>
+              <button type="button" class="text-link" data-view-proof="${item.id}">🖼️ Xem ảnh</button>
+            </div>
+            ${item.rejectReason ? `<div style="font-size:12px;color:var(--danger);font-weight:700">Lý do: ${item.rejectReason}</div>` : ""}
+            ${item.status === "pending" ? `
+              <div class="admin-actions">
+                <button type="button" class="btn-approve" data-adm-approve="${item.id}">✓ Duyệt bài</button>
+                <button type="button" class="btn-reject" data-adm-reject="${item.id}">✕ Từ chối</button>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      listEl.querySelectorAll("[data-adm-approve]").forEach(b => b.addEventListener("click", () => approveReview(b.dataset.admApprove)));
+      listEl.querySelectorAll("[data-adm-reject]").forEach(b => b.addEventListener("click", () => openRejectModal(b.dataset.admReject)));
+      listEl.querySelectorAll("[data-view-proof]").forEach(b => {
+        b.addEventListener("click", () => {
+          const item = state.history.find(x => x.id === b.dataset.viewProof);
+          if (item) openProofModal(item);
+        });
+      });
+    }
+
+    // Tab 2: Campaign steppers
+    document.getElementById("adm-energy-val").textContent = state.energy;
+    document.getElementById("adm-gold-max").textContent = state.goldMax;
+    document.getElementById("adm-milestone-status").innerHTML = `
+      <div class="row-between"><span>🎁 Mốc 75 năng lượng (+2 quà)</span><b style="color:${state.energy >= 75 ? "var(--leaf)" : "var(--ink-60)"}">${state.energy >= 75 ? "Đã mở khóa ✓" : "Chưa đạt"}</b></div>
+      <div class="row-between"><span>🎁 Mốc 150 năng lượng (+2 quà)</span><b style="color:${state.energy >= 150 ? "var(--leaf)" : "var(--ink-60)"}">${state.energy >= 150 ? "Đã mở khóa ✓" : `Còn ${150 - state.energy}`}</b></div>
+    `;
+
+    // Tab 3: Report
+    const sorted = getWeek1Sorted();
+    const totalVnd = sorted.reduce((acc, p) => acc + p.score * 2000, 0);
+    document.getElementById("adm-total-payout").textContent = totalVnd.toLocaleString("vi-VN") + "đ";
+    document.getElementById("adm-report-rows").innerHTML = sorted.map((p, idx) => `
+      <div class="row-between" style="padding:8px 0;border-top:1px solid var(--ink-06);font-size:13px">
+        <div>
+          <b>#${idx + 1} ${p.name}</b>
+          <div style="font-size:11px;color:var(--ink-60)">${p.branch} · ${p.score >= 100 ? "Đạt giải tuần" : "Chưa đủ 100đ"}</div>
+        </div>
+        <div style="text-align:right">
+          <b style="color:var(--leaf)" class="tabular">${p.score} sao</b>
+          <div style="font-size:11.5px;color:var(--ink-60)" class="tabular">${(p.score * 2000).toLocaleString("vi-VN")}đ</div>
+        </div>
+      </div>
+    `).join("");
+  }
+
+
+  // ==================== 7. SUPABASE AUTH & CLOUD SYNC ====================
+  const sbCfg = window.EDULIFE_SUPABASE || {};
+  const isCloudMode = Boolean(sbCfg.url && sbCfg.anonKey && window.supabase && window.supabase.createClient);
+  const sb = isCloudMode ? window.supabase.createClient(sbCfg.url, sbCfg.anonKey) : null;
+  let currentSession = null;
+  let authMode = "login";
+
+  const authOverlay = document.getElementById("auth-overlay");
+  const authError = document.getElementById("auth-error");
+
+  function showAuthError(msg) {
+    authError.textContent = msg;
+    authError.classList.toggle("show", Boolean(msg));
+  }
+
+  function openAuthOverlay(mode) {
+    authMode = mode || "login";
+    document.querySelectorAll("#auth-tabs .auth-tab").forEach(b => b.classList.toggle("on", b.dataset.authMode === authMode));
+    document.getElementById("auth-register-fields").style.display = authMode === "register" ? "flex" : "none";
+    document.getElementById("btn-auth-submit").textContent = authMode === "register" ? "Tạo tài khoản & bắt đầu!" : "Vào săn sao ngay!";
+    setMascot("auth-mascot-img", authMode === "register" ? "cheer" : "happy");
+    showAuthError("");
+    authOverlay.classList.add("open");
+  }
+
+  function closeAuthOverlay() {
+    authOverlay.classList.remove("open");
+  }
+
+  document.querySelectorAll("#auth-tabs .auth-tab").forEach(btn => {
+    btn.addEventListener("click", () => openAuthOverlay(btn.dataset.authMode));
+  });
+
+  document.getElementById("btn-auth-demo").addEventListener("click", () => {
+    closeAuthOverlay();
+    showToast("Đang dùng chế độ Demo cục bộ!");
+  });
+
+  document.getElementById("btn-logout").addEventListener("click", async () => {
+    if (isCloudMode && sb) {
+      await sb.auth.signOut();
+      currentSession = null;
+      showToast("Đã đăng xuất khỏi tài khoản.");
+    }
+    openAuthOverlay("login");
+  });
+
+  async function syncFromSupabase() {
+    if (!isCloudMode || !sb || !currentSession) return;
+    const uid = currentSession.user.id;
+    const [{ data: profiles }, { data: reviews }, { data: cfg }] = await Promise.all([
+      sb.from("profiles").select("*").order("score", { ascending: false }),
+      sb.from("reviews").select("*").order("created_at", { ascending: false }),
+      sb.from("campaign_settings").select("*").eq("id", 1).single()
+    ]);
+
+    if (cfg) {
+      state.energy = cfg.energy;
+      state.energyMax = cfg.energy_max;
+      state.goldMax = cfg.gold_max;
+    }
+
+    if (profiles && profiles.length) {
+      const palette = ["#FFE8A3", "#D9E7D1", "#FFF3D1", "#E3F0FF", "#FDE4E4", "#ECE4FD", "#E2F4EE"];
+      state.weeks[1] = profiles.map((p, i) => ({
+        id: p.id,
+        name: p.full_name,
+        initials: getInitials(p.full_name),
+        branch: p.branch,
+        score: p.score,
+        gold: p.gold_used,
+        color: palette[i % palette.length],
+        isMe: p.id === uid
+      }));
+
+      const myProf = profiles.find(p => p.id === uid);
+      if (myProf) {
+        state.user = {
+          id: myProf.id,
+          name: myProf.full_name,
+          initials: getInitials(myProf.full_name),
+          branch: myProf.branch,
+          email: myProf.email,
+          role: myProf.role,
+          tickets: myProf.tickets
+        };
+        state.goldUsed = myProf.gold_used;
+        form.branch = myProf.branch;
+      }
+    }
+
+    if (reviews) {
+      state.history = reviews.map(r => ({
+        id: r.id,
+        hunterId: r.hunter_id,
+        hunterName: r.hunter_name,
+        branch: r.branch,
+        customer: r.customer_name,
+        stars: r.stars,
+        len30: r.len30,
+        hasPhoto: r.has_photo,
+        isGold: r.is_gold,
+        points: r.points,
+        bonusK: r.bonus_k,
+        proofDataUrl: r.proof_url,
+        status: r.status,
+        rejectReason: r.reject_reason || "",
+        counted: r.status === "approved",
+        timeLabel: new Date(r.created_at).toLocaleString("vi-VN", { hour: "2-digit", minute: "2-digit", day: "2-digit", month: "2-digit" })
+      }));
+    }
+
+    applyRoleVisibility();
+    renderAll();
+  }
+
+  function applyRoleVisibility() {
+    const canAdmin = !isCloudMode || state.user.role === "admin";
+    const hdrBtn = document.getElementById("btn-header-admin");
+    const profBtn = document.getElementById("btn-prof-admin");
+    if (hdrBtn) hdrBtn.style.display = canAdmin ? "inline-flex" : "none";
+    if (profBtn) profBtn.style.display = canAdmin ? "flex" : "none";
+  }
+
+  document.getElementById("btn-auth-submit").addEventListener("click", async () => {
+    const email = document.getElementById("auth-email").value.trim();
+    const password = document.getElementById("auth-password").value;
+    const fullName = document.getElementById("auth-name").value.trim();
+    const branch = document.getElementById("auth-branch").value;
+
+    if (!email || !password) {
+      showAuthError("Vui lòng nhập đầy đủ Email và Mật khẩu.");
+      return;
+    }
+    if (password.length < 6) {
+      showAuthError("Mật khẩu cần tối thiểu 6 ký tự.");
+      return;
+    }
+    if (authMode === "register" && !fullName) {
+      showAuthError("Vui lòng nhập Họ và tên của bạn.");
+      return;
+    }
+
+    if (isCloudMode && sb) {
+      showAuthError("");
+      const btn = document.getElementById("btn-auth-submit");
+      btn.disabled = true;
+      btn.textContent = "Đang xử lý...";
+      try {
+        if (authMode === "register") {
+          const { data, error } = await sb.auth.signUp({
+            email,
+            password,
+            options: { data: { full_name: fullName, branch } }
+          });
+          if (error) throw error;
+          if (data.session) {
+            currentSession = data.session;
+            await syncFromSupabase();
+            closeAuthOverlay();
+            showToast(`Chào mừng ${fullName} gia nhập Săn Sao! 🎉`);
+          } else {
+            showToast("Đã tạo tài khoản! Kiểm tra email xác nhận hoặc đăng nhập ngay.");
+            openAuthOverlay("login");
+          }
+        } else {
+          const { data, error } = await sb.auth.signInWithPassword({ email, password });
+          if (error) throw error;
+          currentSession = data.session;
+          await syncFromSupabase();
+          closeAuthOverlay();
+          showToast(`Chào mừng ${state.user.name} quay lại! 👋`);
+        }
+      } catch (err) {
+        showAuthError(err.message || "Đăng nhập thất bại, vui lòng thử lại.");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = authMode === "register" ? "Tạo tài khoản & bắt đầu!" : "Vào săn sao ngay!";
+      }
+    } else {
+      // Local Demo multi-account switching
+      const nameToUse = authMode === "register" ? fullName : (email.split("@")[0] || "Thợ săn");
+      state.weeks[1].forEach(w => { w.isMe = false; });
+      let existing = state.weeks[1].find(w => w.name.toLowerCase() === nameToUse.toLowerCase());
+      if (!existing) {
+        existing = {
+          id: "local-" + Date.now(),
+          name: nameToUse,
+          initials: getInitials(nameToUse),
+          branch,
+          score: 0,
+          gold: 0,
+          color: "#D9E7D1",
+          isMe: true
+        };
+        state.weeks[1].push(existing);
+      } else {
+        existing.isMe = true;
+      }
+      state.user = {
+        id: existing.id,
+        name: existing.name,
+        initials: existing.initials,
+        branch: existing.branch,
+        email,
+        role: "admin",
+        tickets: 1
+      };
+      saveState();
+      closeAuthOverlay();
+      renderAll();
+      showToast(`Đã vào tài khoản ${existing.name} (Demo)! 👋`);
+    }
+  });
+
+  // Cloud helper hooks for Submit, Approve, Reject, Campaign
+  async function cloudSubmitReview(rec) {
+    if (!isCloudMode || !sb || !currentSession) return;
+    let proofUrl = rec.proofDataUrl || null;
+    if (proofUrl && proofUrl.startsWith("data:image/") && !proofUrl.startsWith("data:image/svg")) {
+      try {
+        const resp = await fetch(proofUrl);
+        const blob = await resp.blob();
+        const filePath = `${currentSession.user.id}/${Date.now()}.jpg`;
+        const { error: upErr } = await sb.storage.from("review-proofs").upload(filePath, blob, { upsert: true });
+        if (!upErr) {
+          const { data: pub } = sb.storage.from("review-proofs").getPublicUrl(filePath);
+          proofUrl = pub.publicUrl;
+        }
+      } catch (e) {}
+    }
+    await sb.from("reviews").insert({
+      hunter_id: currentSession.user.id,
+      hunter_name: state.user.name,
+      branch: rec.branch,
+      customer_name: rec.customer,
+      stars: rec.stars,
+      len30: rec.len30,
+      has_photo: rec.hasPhoto,
+      is_gold: rec.isGold,
+      points: rec.points,
+      bonus_k: rec.bonusK,
+      proof_url: proofUrl,
+      status: "pending"
+    });
+    await syncFromSupabase();
+  }
+
+  async function cloudApproveReview(item) {
+    if (!isCloudMode || !sb || !currentSession) return;
+    await sb.from("reviews").update({ status: "approved", reject_reason: "" }).eq("id", item.id);
+    const hunter = state.weeks[1].find(w => w.id === item.hunterId);
+    if (hunter) {
+      await sb.from("profiles").update({ score: hunter.score, gold_used: hunter.gold }).eq("id", hunter.id);
+    }
+    await sb.from("campaign_settings").update({ energy: state.energy, gold_max: state.goldMax }).eq("id", 1);
+    await syncFromSupabase();
+  }
+
+  async function cloudRejectReview(item, reason) {
+    if (!isCloudMode || !sb || !currentSession) return;
+    await sb.from("reviews").update({ status: "rejected", reject_reason: reason }).eq("id", item.id);
+    await syncFromSupabase();
+  }
+
+  async function cloudUpdateSettings() {
+    if (!isCloudMode || !sb || !currentSession) return;
+    await sb.from("campaign_settings").update({ energy: state.energy, gold_max: state.goldMax }).eq("id", 1);
+  }
+
   function renderAll() {
     renderHome();
     renderSubmit();
     renderLeaderboard();
     renderGuide();
     renderProfile();
+    renderAdmin();
   }
 
+  applyRoleVisibility();
   renderAll();
+
+  if (isCloudMode && sb) {
+    sb.auth.getSession().then(({ data }) => {
+      if (data && data.session) {
+        currentSession = data.session;
+        syncFromSupabase();
+      } else {
+        openAuthOverlay("login");
+      }
+    });
+  }
 })();
+
 </script>
 </body>
 </html>
