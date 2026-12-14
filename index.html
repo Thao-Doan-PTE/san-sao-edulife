@@ -4,7 +4,7 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Săn Sao Edulife</title>
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%23183611'/%3E%3Cpath d='M32 14l5.2 10.6 11.7 1.7-8.4 8.2 2 11.6L32 40.6l-10.5 5.5 2-11.6-8.4-8.2 11.7-1.7z' fill='%23FFC83D'/%3E%3C/svg%3E">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='18' fill='%230A8648'/%3E%3Cpath transform='translate(32 32.5) scale(1.3) translate(-32 -30)' d='M32 14l5.2 10.6 11.7 1.7-8.4 8.2 2 11.6L32 40.6l-10.5 5.5 2-11.6-8.4-8.2 11.7-1.7z' fill='%23FFC83D'/%3E%3C/svg%3E">
 <meta name="description" content="Ứng dụng nội bộ Săn Sao Edulife: theo dõi điểm tuần, nộp review Google Maps, bảng xếp hạng và hướng dẫn.">
 <style>
 :root {
@@ -2333,27 +2333,27 @@ button {
       <button class="icon-btn" id="btn-submit-back" aria-label="Quay lại">
         <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 18l-6-6 6-6"/></svg>
       </button>
-      <div class="top-bar-title">Nộp review map</div>
+      <div class="top-bar-title">Nộp review</div>
       <div class="step-indicator tabular" id="submit-step-label">Bước 1/2</div>
     </div>
 
     <div class="step-progress" id="submit-progress">
-      <div class="step-seg current" data-step="1" title="Bước 1: Nhập thông tin & Ảnh"></div>
-      <div class="step-seg" data-step="2" title="Bước 2: Xác nhận gửi"></div>
+      <div class="step-seg current" data-step="1" title="Bước 1: Thông tin bài review"></div>
+      <div class="step-seg" data-step="2" title="Bước 2: Xem lại & gửi"></div>
     </div>
 
     <div class="submit-content">
       <!-- STEP 1: NHẬP THÔNG TIN & ẢNH -->
       <div class="wizard-step active" id="wizard-step-1">
         <div id="submit-prelaunch-banner" style="display:none;background:#FFF7E0;border:1.5px solid rgba(255,159,28,0.55);border-radius:16px;padding:12px 14px;color:#9A5200;font-size:12.5px;font-weight:700;line-height:1.45">
-          ⏳ Chương trình chưa khai mạc — app nhận bài từ <b>00:00 ngày 15/12/2026</b>. Bạn có thể gửi link Maps cho khách từ bây giờ; khách đăng từ 15/12 thì nộp lên app để tính điểm nhé!
+          ⏳ App nhận bài từ <b>00:00 ngày 15/12</b>. Bạn cứ gửi link Maps cho khách từ bây giờ — bài khách đăng từ 15/12 sẽ được tính điểm.
         </div>
         <div id="submit-locked-banner" style="display:none;background:#FDECEB;border:1.5px solid rgba(201,59,43,0.45);border-radius:16px;padding:12px 14px;color:var(--danger);font-size:12.5px;font-weight:700;line-height:1.45">
-          🔒 Tài khoản của bạn đang bị tạm khóa do vi phạm lần 2. Điểm hiện có vẫn được giữ nguyên — vui lòng liên hệ BTC để được xem xét.
+          🔒 Tài khoản đang tạm khóa (vi phạm lần 2). Điểm đã có vẫn được giữ. Liên hệ BTC để được xem xét.
         </div>
 
         <div>
-          <div class="label-caps">Cơ sở được review (tối đa <span class="js-daily-cap">15</span> bài/ngày)</div>
+          <div class="label-caps">Cơ sở · tối đa <span class="js-daily-cap">15</span> bài/ngày</div>
           <div class="chip-wrap" id="branch-chips-step2"></div>
         </div>
 
@@ -2361,31 +2361,31 @@ button {
 
         <div class="card" style="display:flex;flex-direction:column;gap:12px">
           <div class="field-group">
-            <label class="label-caps" for="inp-map-link-2">Link review Google Maps (bắt buộc)</label>
-            <input id="inp-map-link-2" class="field-input" type="url" placeholder="Dán link review Google Maps (bắt buộc)...">
-            <div class="link-status" id="link-check-status" style="color:var(--ink-60)">Dán link của BÀI REVIEW (bấm Chia sẻ ở bài review), không phải link Maps cơ sở</div>
+            <label class="label-caps" for="inp-map-link-2">Link bài review</label>
+            <input id="inp-map-link-2" class="field-input" type="url" placeholder="Dán link bài review trên Google Maps">
+            <div class="link-status" id="link-check-status" style="color:var(--ink-60)">Mở bài review → Chia sẻ → Sao chép link. Không dán link của cơ sở.</div>
           </div>
 
           <div class="field-group">
-            <label class="label-caps" for="inp-customer-2">Tên hiển thị người review (bắt buộc)</label>
-            <input id="inp-customer-2" class="field-input" type="text" placeholder="Nhập đúng tên hiển thị trên Google Maps" value="">
-            <div class="link-status" id="customer-check-status" style="color:var(--ink-60)">Mỗi tên người review chỉ tính 1 lần / cơ sở</div>
+            <label class="label-caps" for="inp-customer-2">Tên người review</label>
+            <input id="inp-customer-2" class="field-input" type="text" placeholder="Đúng tên hiển thị trên Google Maps" value="">
+            <div class="link-status" id="customer-check-status" style="color:var(--ink-60)">Mỗi người chỉ được tính 1 lần cho mỗi cơ sở.</div>
           </div>
 
           <div class="field-group">
-            <label class="label-caps" for="inp-hours-ago">Thời điểm khách đăng</label>
+            <label class="label-caps" for="inp-hours-ago">Khách đăng cách đây</label>
             <select id="inp-hours-ago" class="field-input">
-              <option value="2">Vừa đăng / Dưới 6 giờ (trong hạn 24h)</option>
-              <option value="12">Trong hôm nay (6–18 giờ trước)</option>
-              <option value="22">Gần 24 giờ trước (sắp hết hạn)</option>
-              <option value="30">Hơn 24 giờ trước (quá hạn)</option>
+              <option value="2">Dưới 6 giờ</option>
+              <option value="12">6 – 18 giờ</option>
+              <option value="22">18 – 24 giờ (sắp hết hạn)</option>
+              <option value="30">Hơn 24 giờ (quá hạn, không nhận)</option>
             </select>
           </div>
         </div>
 
         <div class="card">
           <div class="row-between" style="padding-bottom:10px">
-            <span style="font-weight:700;font-size:13.5px">Số sao khách chấm</span>
+            <span style="font-weight:700;font-size:13.5px">Khách chấm</span>
             <div class="star-picker" id="star-picker" role="radiogroup" aria-label="Chọn số sao"></div>
           </div>
 
@@ -2399,13 +2399,13 @@ button {
 
           <div style="border-top:1px solid var(--ink-06);padding-top:11px;margin-top:2px">
             <div class="row-between">
-              <span style="font-weight:700;font-size:13px">Bài review của khách có ảnh gì? (chọn 1 · tối đa 25 điểm)</span>
+              <span style="font-weight:700;font-size:13px">Ảnh trong bài review <span style="font-weight:600;color:var(--ink-60)">(chọn 1)</span></span>
               <span style="font-size:11px;color:var(--ink-60);font-weight:600" id="gold-sub-hint">Quỹ vàng: 0/6</span>
             </div>
             <div class="type-radio-grid" id="review-type-radios">
               <button type="button" class="type-radio-btn on" data-rtype="normal"><span>Không ảnh</span><small>+0 điểm</small></button>
-              <button type="button" class="type-radio-btn" data-rtype="photo"><span>📸 Có ảnh</span><small>+5 điểm</small></button>
-              <button type="button" class="type-radio-btn gold-opt" data-rtype="gold"><span>🥇 Vàng</span><small>+10 điểm · 🧋 50k</small></button>
+              <button type="button" class="type-radio-btn" data-rtype="photo"><span>📸 Ảnh thực tế</span><small>+5 điểm</small></button>
+              <button type="button" class="type-radio-btn gold-opt" data-rtype="gold"><span>🥇 Chứng chỉ</span><small>+10 điểm · 🧋 50k</small></button>
             </div>
           </div>
         </div>
@@ -2417,13 +2417,13 @@ button {
             <div class="upload-icon-wrap">
               <svg class="ic ic-lg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8.5" cy="8.5" r="1.5"/><path d="m21 15-5-5L5 21"/></svg>
             </div>
-            <div style="font-weight:800;font-size:14px">Tải ảnh chụp màn hình review (bắt buộc)</div>
-            <div style="font-size:12px;color:var(--ink-60);margin-top:3px">Chạm để chọn ảnh từ điện thoại · Nộp trong 24h</div>
+            <div style="font-weight:800;font-size:14px">Ảnh chụp bài review</div>
+            <div style="font-size:12px;color:var(--ink-60);margin-top:3px">Thấy rõ tên khách, số sao, nội dung · Chạm để chọn ảnh</div>
           </div>
           <div class="upload-preview" id="upload-preview">
             <img id="preview-img" alt="Ảnh chụp màn hình review">
             <div class="row-between" style="width:100%">
-              <span style="font-size:12px;font-weight:700;color:var(--leaf)" id="preview-filename">Đã chọn ảnh minh chứng</span>
+              <span style="font-size:12px;font-weight:700;color:var(--leaf)" id="preview-filename">✓ Đã chọn ảnh</span>
               <button type="button" class="text-link" id="btn-clear-img" style="color:var(--danger)">Đổi ảnh</button>
             </div>
           </div>
@@ -2432,20 +2432,20 @@ button {
         <!-- Mandatory Pledge -->
         <label class="pledge-box">
           <input type="checkbox" id="chk-pledge">
-          <span>Tôi cam kết: <b>Khách tự viết, tự đăng trên máy cá nhân và không nhận quà đổi review.</b></span>
+          <span>Tôi xác nhận: <b>khách tự viết, tự đăng bằng máy của khách, không nhận quà để review.</b></span>
         </label>
 
         <!-- Mascot Reward Preview -->
         <div class="reward-banner">
           <img id="step2-mascot-img" class="mascot-img js-mascot" alt="Mascot" style="width:54px;height:54px;background:var(--mint);flex-shrink:0">
           <div style="flex:1">
-            <div style="font-size:11.5px;color:rgba(255,255,255,0.78);font-weight:600" id="step2-mascot-note">Combo tối đa 25 điểm!</div>
+            <div style="font-size:11.5px;color:rgba(255,255,255,0.78);font-weight:600" id="step2-mascot-note">Điểm dự kiến khi BTC duyệt</div>
             <div class="reward-banner-val tabular" id="reward-preview">+25 điểm · 🧋 trà sữa/cafe 50k</div>
           </div>
         </div>
 
         <button class="btn-primary" id="btn-to-step-3">
-          <span>Kiểm tra & gửi ngay</span>
+          <span>Xem lại & gửi</span>
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
       </div>
@@ -2453,30 +2453,30 @@ button {
       <!-- STEP 2: XÁC NHẬN CHỐT ĐƠN -->
       <div class="wizard-step" id="wizard-step-2">
         <div class="card" style="display:flex;flex-direction:column;gap:10px">
-          <div class="label-caps">Chốt đơn gửi BTC</div>
+          <div class="label-caps">Xem lại trước khi gửi</div>
           <div class="row-between" style="font-size:13.5px">
             <span style="color:var(--ink-60)">Cơ sở</span>
             <b id="sum-branch">Edulife Hà Nội</b>
           </div>
           <div class="row-between" style="font-size:13.5px">
-            <span style="color:var(--ink-60)">Khách hàng</span>
+            <span style="color:var(--ink-60)">Người review</span>
             <b id="sum-customer">—</b>
           </div>
           <div class="row-between" style="font-size:13.5px">
-            <span style="color:var(--ink-60)">Đánh giá</span>
+            <span style="color:var(--ink-60)">Khách chấm</span>
             <b id="sum-stars" style="color:#C77700">5 sao</b>
           </div>
           <div class="row-between" style="font-size:13.5px">
-            <span style="color:var(--ink-60)">Tiêu chí cộng điểm</span>
+            <span style="color:var(--ink-60)">Điểm cộng</span>
             <b id="sum-criteria" style="text-align:right">Từ 30 chữ, Review vàng</b>
           </div>
           <div class="row-between" style="font-size:13.5px">
-            <span style="color:var(--ink-60)">Ảnh minh chứng</span>
+            <span style="color:var(--ink-60)">Ảnh chụp</span>
             <b id="sum-proof" style="color:var(--leaf)">Đã đính kèm</b>
           </div>
           <div style="height:1px;background:var(--ink-12);margin:4px 0"></div>
           <div class="row-between">
-            <span style="font-weight:700;font-size:14px">Tổng thưởng dự kiến</span>
+            <span style="font-weight:700;font-size:14px">Dự kiến nhận</span>
             <span style="font-weight:800;font-size:19px;color:var(--leaf)" class="tabular" id="sum-reward">+25 điểm · 🧋 50k</span>
           </div>
         </div>
@@ -2484,15 +2484,15 @@ button {
         <div class="reward-banner">
           <img id="step3-mascot-img" class="mascot-img js-mascot" alt="Mascot" style="width:52px;height:52px;background:var(--mint);flex-shrink:0">
           <div style="font-size:12.5px;line-height:1.45;color:rgba(255,255,255,0.92)">
-            “Check kỹ tên khách, số sao và mốc 24h là BTC duyệt cái vèo luôn nha!”
+            Đúng tên khách, đúng số sao, còn trong 24 giờ — BTC sẽ duyệt nhanh.
           </div>
         </div>
 
         <button class="btn-primary" id="btn-submit-final">
-          <span>Gửi BTC duyệt thôi!</span>
+          <span>Gửi BTC duyệt</span>
           <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
         </button>
-        <button class="btn-secondary" id="btn-back-step-2">Quay lại chỉnh sửa</button>
+        <button class="btn-secondary" id="btn-back-step-2">Sửa lại</button>
       </div>
     </div>
   </section>
@@ -4532,23 +4532,23 @@ button {
     if (!val) {
       el.className = "link-status";
       el.style.color = "var(--ink-60)";
-      el.textContent = "Dán link của BÀI REVIEW (bấm Chia sẻ ở bài review), không phải link Maps cơ sở";
+      el.textContent = "Mở bài review → Chia sẻ → Sao chép link. Không dán link của cơ sở.";
     } else if (!/^https?:\/\//i.test(val)) {
       el.className = "link-status err";
       el.style.color = "";
-      el.textContent = "⚠️ Link không hợp lệ (cần bắt đầu bằng https://)";
+      el.textContent = "⚠️ Link chưa đúng — cần bắt đầu bằng https://";
     } else if (isBranchPlaceLink(val)) {
       el.className = "link-status err";
       el.style.color = "";
-      el.textContent = "⚠️ Đây là link Maps của CƠ SỞ — hãy dán link của BÀI REVIEW";
+      el.textContent = "⚠️ Đây là link của cơ sở — cần link của bài review";
     } else if (isDuplicateLink(val)) {
       el.className = "link-status err";
       el.style.color = "";
-      el.textContent = "⚠️ Link này đã có người nộp trên hệ thống!";
+      el.textContent = "⚠️ Link này đã có người nộp";
     } else {
       el.className = "link-status ok";
       el.style.color = "";
-      el.textContent = "✓ Chưa ai nộp link này";
+      el.textContent = "✓ Link hợp lệ, chưa ai nộp";
     }
   }
 
@@ -4559,15 +4559,15 @@ button {
     if (!val) {
       el.className = "link-status";
       el.style.color = "var(--ink-60)";
-      el.textContent = "Mỗi tên người review chỉ tính 1 lần / cơ sở";
+      el.textContent = "Mỗi người chỉ được tính 1 lần cho mỗi cơ sở.";
     } else if (isDuplicateReviewerOnBranch(val, form.branch)) {
       el.className = "link-status err";
       el.style.color = "";
-      el.textContent = `⚠️ "${val}" đã được tính review tại ${bLabel(form.branch)}!`;
+      el.textContent = `⚠️ "${val}" đã được tính ở ${bLabel(form.branch)}`;
     } else {
       el.className = "link-status ok";
       el.style.color = "";
-      el.textContent = `✓ Hợp lệ — chưa từng tính tại ${bLabel(form.branch)}`;
+      el.textContent = `✓ Chưa được tính ở ${bLabel(form.branch)}`;
     }
   }
 
@@ -4588,7 +4588,7 @@ button {
       const cd = getBranchCooldownInfo(form.branch);
       if (cd) {
         cooldownBanner.style.display = "block";
-        cooldownBanner.innerHTML = `⏱️ <b>Cảnh báo 20 phút:</b> Cơ sở <b>${bLabel(form.branch)}</b> vừa có review cách đây <b>${cd.elapsedMin} phút</b> — nên đợi thêm <b>${cd.waitMin} phút</b> nữa để tránh Google lọc spam!`;
+        cooldownBanner.innerHTML = `⏱️ <b>${bLabel(form.branch)}</b> vừa có review <b>${cd.elapsedMin} phút</b> trước. Nên đợi thêm <b>${cd.waitMin} phút</b> để Google không lọc bài.`;
       } else {
         cooldownBanner.style.display = "none";
       }
@@ -4603,14 +4603,14 @@ button {
 
     const wkInfo = getCurrentWeekHotBonusInfo();
     document.getElementById("gold-sub-hint").textContent = wkInfo.remaining > 0
-      ? `Còn ${wkInfo.remaining}/${wkInfo.quota} suất Tuần ${wkInfo.week}`
-      : `Hết suất trà sữa Tuần ${wkInfo.week} (vẫn +10 điểm)`;
+      ? `🧋 Còn ${wkInfo.remaining}/${wkInfo.quota} suất tuần này`
+      : `🧋 Hết suất tuần này (vẫn +10 điểm)`;
 
     const { points, bonusK, overCap, lowStar, outOfFund } = calcPoints();
     let rewardTxt = `+${points} điểm`;
     if (bonusK > 0) rewardTxt += ` · 🧋 trà sữa/cafe ${bonusK}k`;
-    else if (form.reviewType === "gold" && outOfFund && !overCap && !lowStar) rewardTxt += ` · Hết quỹ tuần`;
-    if (overCap) rewardTxt = `0 điểm · Vượt trần ${getDailyCap()}/ngày`;
+    else if (form.reviewType === "gold" && outOfFund && !overCap && !lowStar) rewardTxt += ` · hết suất 🧋 tuần này`;
+    if (overCap) rewardTxt = `0 điểm · Cơ sở đã đủ ${getDailyCap()} bài hôm nay`;
     if (lowStar) rewardTxt = `0 điểm · Dưới 5 sao`;
     document.getElementById("reward-preview").textContent = rewardTxt;
 
@@ -4618,9 +4618,9 @@ button {
     document.getElementById("sum-branch").textContent = bLabel(form.branch);
     document.getElementById("sum-customer").textContent = form.customer || "—";
     document.getElementById("sum-stars").textContent = `${form.stars} sao`;
-    const typeText = form.reviewType === "gold" ? "Review vàng (+10 điểm)" : form.reviewType === "photo" ? "Có ảnh (+5 điểm)" : "Không ảnh";
-    document.getElementById("sum-criteria").textContent = (form.len30 ? "≥30 chữ (+5 điểm), " : "") + typeText;
-    document.getElementById("sum-proof").textContent = form.proofDataUrl ? "Đã đính kèm ✓" : "Thiếu ảnh chụp (bắt buộc)";
+    const typeText = form.reviewType === "gold" ? "Review vàng +10" : form.reviewType === "photo" ? "Ảnh thực tế +5" : "Không ảnh";
+    document.getElementById("sum-criteria").textContent = (form.len30 ? "Từ 30 chữ +5 · " : "") + typeText;
+    document.getElementById("sum-proof").textContent = form.proofDataUrl ? "Đã có ✓" : "Chưa có ảnh";
     document.getElementById("sum-proof").style.color = form.proofDataUrl ? "var(--leaf)" : "var(--danger)";
     document.getElementById("sum-reward").textContent = rewardTxt;
 
@@ -4628,19 +4628,19 @@ button {
     const s2Note = document.getElementById("step2-mascot-note");
     if (lowStar) {
       setMascot("step2-mascot-img", "sad");
-      s2Note.textContent = "Chỉ review 5 sao mới được tính điểm theo thể lệ chương trình!";
+      s2Note.textContent = "Chỉ review 5 sao mới được tính điểm.";
     } else if (overCap) {
       setMascot("step2-mascot-img", "sad");
-      s2Note.textContent = `Cơ sở đã đủ ${getDailyCap()}/${getDailyCap()} review hôm nay (Vượt trần ngày)!`;
+      s2Note.textContent = `Cơ sở đã đủ ${getDailyCap()} bài hôm nay — bài này 0 điểm.`;
     } else if (points >= 25) {
       setMascot("step2-mascot-img", "hearteyes");
-      s2Note.textContent = "Mê quá! Full điểm tối đa 25 điểm/bài cực phẩm 😍";
+      s2Note.textContent = "Tuyệt vời! Bài đạt điểm tối đa 😍";
     } else if (points >= 20) {
       setMascot("step2-mascot-img", "wow");
-      s2Note.textContent = "Ngon lành! Sắp bỏ túi điểm cộng khi BTC duyệt!";
+      s2Note.textContent = "Bài tốt — điểm cộng khi BTC duyệt.";
     } else {
       setMascot("step2-mascot-img", "cheer");
-      s2Note.textContent = "Bật ≥30 chữ hoặc chọn Có ảnh / Review vàng để tối ưu điểm!";
+      s2Note.textContent = "Mẹo: bài từ 30 chữ hoặc có ảnh được thêm điểm.";
     }
 
     setMascot("step3-mascot-img", "cheer");
@@ -4696,17 +4696,17 @@ button {
   if (inpHours) {
     inpHours.addEventListener("change", () => {
       form.hoursAgo = Number(inpHours.value);
-      if (form.hoursAgo > 24) showToast("⚠️ Review quá 24 giờ không đủ điều kiện nộp!");
+      if (form.hoursAgo > 24) showToast("⚠️ Bài đã quá 24 giờ, không nhận.");
     });
   }
 
   function validateSubmitForm() {
     if (isCurrentUserLocked()) {
-      showToast("🔒 Tài khoản đang bị khóa do vi phạm lần 2 — vui lòng liên hệ BTC!");
+      showToast("🔒 Tài khoản đang tạm khóa — liên hệ BTC để được xem xét.");
       return false;
     }
     if (Date.now() < CAMPAIGN_START_MS) {
-      showToast("⏳ Chưa khai mạc — app nhận bài từ 00:00 ngày 15/12/2026 nhé!");
+      showToast("⏳ App nhận bài từ 00:00 ngày 15/12.");
       return false;
     }
     if (Date.now() > CAMPAIGN_END_MS + 24 * 3600 * 1000) {
@@ -4722,36 +4722,36 @@ button {
     if (inpCust2) form.customer = inpCust2.value.normalize("NFC").trim().replace(/\s+/g, " ");
     if (inpHours) form.hoursAgo = Number(inpHours.value);
     if (!form.mapLink || !/^https?:\/\//i.test(form.mapLink)) {
-      showToast("⚠️ Bắt buộc dán link Google Maps hợp lệ (https://...)!");
+      showToast("⚠️ Cần dán link bài review (bắt đầu bằng https://).");
       return false;
     }
     if (isBranchPlaceLink(form.mapLink)) {
-      showToast("⚠️ Đây là link Maps của cơ sở — hãy dán link của bài review (bấm Chia sẻ ở bài review)!");
+      showToast("⚠️ Đây là link của cơ sở — cần link của bài review.");
       return false;
     }
     if (isDuplicateLink(form.mapLink)) {
-      showToast("⚠️ Link Google Maps này đã có người nộp trên hệ thống!");
+      showToast("⚠️ Link này đã có người nộp.");
       return false;
     }
     if (!form.customer) {
-      showToast("⚠️ Vui lòng nhập tên hiển thị người review!");
+      showToast("⚠️ Cần nhập tên người review.");
       return false;
     }
     if (isDuplicateReviewerOnBranch(form.customer, form.branch)) {
-      showToast(`⚠️ Người review "${form.customer}" đã được tính tại ${bLabel(form.branch)}!`);
+      showToast(`⚠️ "${form.customer}" đã được tính ở ${bLabel(form.branch)}.`);
       return false;
     }
     if (form.hoursAgo > 24) {
-      showToast("⚠️ Review quá 24 giờ không thể nộp!");
+      showToast("⚠️ Bài đã quá 24 giờ, không nhận.");
       return false;
     }
     if (!form.proofDataUrl) {
-      showToast("⚠️ Vui lòng tải ảnh chụp màn hình review (bắt buộc)!");
+      showToast("⚠️ Cần ảnh chụp bài review.");
       return false;
     }
     const pledge = document.getElementById("chk-pledge");
     if (pledge && !pledge.checked) {
-      showToast("⚠️ Vui lòng tick cam kết khách tự viết, tự đăng!");
+      showToast("⚠️ Tick ô xác nhận khách tự viết, tự đăng.");
       return false;
     }
     return true;
