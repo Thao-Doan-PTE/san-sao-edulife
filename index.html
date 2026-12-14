@@ -383,34 +383,24 @@ button {
 }
 /* Thông điệp chính ở Trang chủ */
 .home-slogan {
-  position: relative;
-  overflow: hidden;
-  padding: 12px 14px 10px;
-  border-radius: 18px;
-  background: linear-gradient(135deg, #FFD65C 0%, #FFC83D 55%, #F2AE12 100%);
-  border: 1.5px solid rgba(255, 255, 255, 0.65);
-  box-shadow: 0 8px 18px rgba(242, 174, 18, 0.35);
-  color: #10240A;
-  text-align: center;
+  padding: 14px 16px 13px;
+  border-radius: 16px;
+  background: #FFC83D;
+  color: #1C2A12;
 }
-.home-slogan::after {
-  content: "";
-  position: absolute;
-  top: 0; bottom: 0; left: -60%;
-  width: 45%;
-  background: linear-gradient(100deg, rgba(255,255,255,0) 0%, rgba(255,255,255,0.55) 50%, rgba(255,255,255,0) 100%);
-  transform: skewX(-18deg);
-  animation: hs-shine 4.5s ease-in-out infinite;
-  pointer-events: none;
+.home-slogan .hs-line {
+  font-size: clamp(18px, 5.8vw, 22px);
+  font-weight: 900;
+  line-height: 1.22;
+  letter-spacing: -0.015em;
 }
-@keyframes hs-shine { 0%, 62% { left: -60%; } 100% { left: 130%; } }
-@media (prefers-reduced-motion: reduce) { .home-slogan::after { animation: none; display: none; } }
-.home-slogan .hs-row { display: flex; align-items: center; justify-content: center; gap: clamp(5px, 2.4vw, 10px); }
-.home-slogan .hs-col { display: flex; flex-direction: column; align-items: center; line-height: 1.1; }
-.home-slogan .hs-big { font-size: clamp(14px, 5vw, 19px); font-weight: 900; letter-spacing: -0.01em; color: #0A6B3A; white-space: nowrap; }
-.home-slogan .hs-small { margin-top: 2px; font-size: clamp(10.5px, 3.2vw, 12px); font-weight: 900; letter-spacing: 0.14em; color: #10240A; }
-.home-slogan .hs-ar { font-size: clamp(18px, 6.2vw, 24px); font-weight: 900; color: #B3261E; line-height: 1; }
-.home-slogan .hs-sub { margin-top: 8px; padding-top: 7px; border-top: 1px dashed rgba(16, 36, 10, 0.22); font-size: 12.5px; font-weight: 800; color: #3A2A00; }
+.home-slogan .hs-line.hs-green { color: #0A6B3A; }
+.home-slogan .hs-sub {
+  margin-top: 7px;
+  font-size: 12.5px;
+  font-weight: 700;
+  color: rgba(28, 42, 18, 0.7);
+}
 .brand-logo {
   display: block;
   width: 64px;
@@ -1602,10 +1592,11 @@ button {
 }
 
 .scope-btn {
-  padding: 5px 11px;
+  padding: 5px 7px;
   border-radius: 999px;
   font-size: 11px;
-  font-weight: 800;
+  font-weight: 500;
+  line-height: 1.25;
   color: rgba(255, 255, 255, 0.72);
   transition: all 0.15s ease;
 }
@@ -2281,13 +2272,10 @@ button {
 
     <div class="home-body">
       <!-- Thông điệp chính -->
-      <div class="home-slogan" role="note" aria-label="5 sao hôm nay, 1 khách hàng ngày mai. Sao của cơ sở, cả nhà cùng giữ">
-        <div class="hs-row">
-          <div class="hs-col"><span class="hs-big">⭐ 5 SAO</span><span class="hs-small">HÔM NAY</span></div>
-          <span class="hs-ar">→</span>
-          <div class="hs-col"><span class="hs-big">🤝 1 KHÁCH HÀNG</span><span class="hs-small">NGÀY MAI</span></div>
-        </div>
-        <div class="hs-sub">🏠 Sao của cơ sở – cả nhà cùng giữ</div>
+      <div class="home-slogan" role="note">
+        <div class="hs-line">5 sao hôm nay,</div>
+        <div class="hs-line hs-green">1 khách hàng ngày mai.</div>
+        <div class="hs-sub">Sao của cơ sở – cả nhà cùng giữ.</div>
       </div>
 
       <!-- Team Energy Bar -->
@@ -2966,7 +2954,7 @@ button {
           <span class="label-caps tabular" id="prof-badge-count">0/9</span>
         </div>
         <div class="badge-grid" id="prof-badge-grid"></div>
-        <div style="font-size:11px;color:var(--ink-60)">Huy hiệu ghi nhận phong độ của bạn · không kèm thưởng.</div>
+        <div style="font-size:11px;color:var(--ink-60)">Huy hiệu ghi nhận phong độ của bạn.</div>
       </div>
 
       <button class="admin-entry-btn" id="btn-prof-admin">
@@ -3096,7 +3084,7 @@ button {
           <div class="row-between">
             <div>
               <b style="font-size:13.5px">⚡ Năng lượng tập thể tuần này</b>
-              <div style="font-size:11.5px;color:var(--ink-60)">Tự đếm review đã duyệt · tự về 0 mỗi tuần · không kèm thưởng</div>
+              <div style="font-size:11.5px;color:var(--ink-60)">Tự đếm review đã duyệt · tự về 0 mỗi tuần</div>
             </div>
             <b class="tabular" style="min-width:60px;text-align:right;color:var(--leaf)" id="adm-energy-val">0/150</b>
           </div>
@@ -4289,19 +4277,19 @@ button {
     // Dynamic Home Mascot mood & bubble (never show sad face to a brand-new 0-point player!)
     const homeBubble = document.getElementById("home-mascot-bubble");
     if (me.score === 0) {
-      setMascot("home-mascot-img", "happy");
+      setHomeMood("happy");
       homeBubble.textContent = "Sẵn sàng săn ngôi sao đầu tiên chưa nào! ⭐";
     } else if (me.score < 100) {
-      setMascot("home-mascot-img", "cheer");
+      setHomeMood("cheer");
       homeBubble.textContent = `Cố lên! Còn ${100 - me.score} điểm nữa là chạm mốc 100 điểm tuần 💯, góp lớn cho cơ sở!`;
     } else if (meIdx === 0) {
-      setMascot("home-mascot-img", "celebrate");
+      setHomeMood("celebrate");
       homeBubble.textContent = homeScope === "branch" ? `Trùm ${bLabel(myBranch)} rồi đó! 🏆` : "Đỉnh quá! Đang giữ Top 1 toàn hệ thống! 🏆";
     } else if ((top1.score - me.score) <= 25) {
-      setMascot("home-mascot-img", "cheer");
+      setHomeMood("cheer");
       homeBubble.textContent = homeScope === "branch" ? `Cố lên! 1 bài nữa là Top 1 ${bLabel(myBranch)}!` : "Cố lên! 1 bài nữa là Top 1 toàn hệ thống!";
     } else {
-      setMascot("home-mascot-img", "happy");
+      setHomeMood("happy");
       homeBubble.textContent = `Hôm nay săn thêm sao cho ${bLabel(myBranch)} nhé!`;
     }
 
@@ -4423,6 +4411,26 @@ button {
     ["cool", "Đẳng cấp thợ săn Top 1 là đây chứ đâu! 😎"],
     ["hearteyes", "Mê cái cách bạn săn sao quá đi mất! 😍"]
   ];
+  // Linh vật trang chủ: tự đổi dáng mỗi 5 giây khi đang xem Trang chủ.
+  // renderHome chỉ đặt lại dáng khi trạng thái điểm đổi (không giành lại dáng đang xoay).
+  var homeBaseMood = null; // var: renderHome có thể chạy trước dòng này
+  function setHomeMood(mood) {
+    if (mood === homeBaseMood) return;
+    homeBaseMood = mood;
+    setMascot("home-mascot-img", mood);
+  }
+  const HOME_POSES = ["happy", "cheer", "run", "wow", "cool", "love", "hearteyes", "celebrate"];
+  let homePoseIdx = 0;
+  setInterval(() => {
+    if (document.hidden) return;
+    const homeScreen = document.getElementById("screen-home");
+    const img = document.getElementById("home-mascot-img");
+    if (!homeScreen || !img || !homeScreen.classList.contains("active")) return;
+    let next = HOME_POSES[homePoseIdx++ % HOME_POSES.length];
+    if (next === img.dataset.mood) next = HOME_POSES[homePoseIdx++ % HOME_POSES.length];
+    setMascot(img, next);
+  }, 5000);
+
   let cheerIdx = 0;
   document.getElementById("home-mascot-stage").addEventListener("click", () => {
     const [mood, line] = CHEER_LINES[cheerIdx % CHEER_LINES.length];
@@ -4486,7 +4494,7 @@ button {
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
       </div>
       <div class="card" style="background:var(--mint-light);box-shadow:none;padding:12px">
-        <div class="row-between" style="font-size:13px"><b>⚡ Năng lượng tập thể · Tuần ${getCurrentCampaignWeek()}</b><b style="color:var(--leaf)">${getWeeklyEnergy()}/${state.energyMax} bài</b></div><div style="font-size:11px;color:var(--ink-60);margin-top:2px">Mỗi review hợp lệ nạp +1 năng lượng · chỉ để cổ vũ, không kèm thưởng</div><div style="font-size:11.5px;font-weight:800;margin-top:10px">📅 Suất nộp hôm nay (mỗi cơ sở ${bMax} bài, bài thứ ${bMax + 1} trở đi: 0 điểm)</div>
+        <div class="row-between" style="font-size:13px"><b>⚡ Năng lượng tập thể · Tuần ${getCurrentCampaignWeek()}</b><b style="color:var(--leaf)">${getWeeklyEnergy()}/${state.energyMax} bài</b></div><div style="font-size:11px;color:var(--ink-60);margin-top:2px">Mỗi review hợp lệ nạp +1 năng lượng · cùng nhau tiếp sức cho cả nhà</div><div style="font-size:11.5px;font-weight:800;margin-top:10px">📅 Suất nộp hôm nay (mỗi cơ sở ${bMax} bài, bài thứ ${bMax + 1} trở đi: 0 điểm)</div>
         ${branchRows}
       </div>
       <button class="btn-primary" style="margin-top:14px" onclick="document.getElementById('modal-backdrop').classList.remove('open')">Đóng</button>
