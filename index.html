@@ -2563,7 +2563,7 @@ button {
           <div class="rule-hero-grid">
             <div class="rule-hero-tile"><b>3.500.000đ</b><span>🏢 Giải tập thể · cơ sở Nhất & Nhì mỗi tuần</span></div>
             <div class="rule-hero-tile"><b>1.200.000đ</b><span>🧋 Trà sữa/cafe 50k cho Review vàng × 24 suất</span></div>
-            <div class="rule-hero-tile"><b>500.000đ</b><span>🎡 Vòng quay tiền mặt 20k–100k</span></div>
+            <div class="rule-hero-tile"><b>500.000đ</b><span>🎡 Vòng quay tiền mặt 10k–100k</span></div>
             <div class="rule-hero-tile"><b>25 điểm</b><span>⭐ Tối đa cho mỗi review</span></div>
           </div>
         </div>
@@ -2700,7 +2700,7 @@ button {
           <div class="rule-prize-box">
             <b>🎡 Vòng quay — quỹ 500.000đ</b><br>
             • Cứ <b>30 điểm từ bài</b> = <b>1 lượt quay</b> (cộng dồn cả chương trình), quay ở Trang chủ.<br>
-            • Trúng <b>20k–100k tiền mặt</b> hoặc <b>+10 điểm</b> (chỉ cộng BXH cá nhân).<br>
+            • Trúng <b>10k–100k tiền mặt</b> hoặc <b>+10 điểm</b> (chỉ cộng BXH cá nhân).<br>
             • Quỹ <b>125k mỗi tuần</b>, dư dồn sang tuần sau — tuần nào cũng có tiền để trúng.
           </div>
           <div style="font-size:11.5px;color:var(--ink-60);line-height:1.45">⚡ Năng lượng tập thể, 🔥 chuỗi ngày săn, 🏅 huy hiệu: chỉ để cổ vũ, không kèm tiền.</div>
@@ -2874,7 +2874,7 @@ button {
       <div class="mascot-coach-card mood-cheer" id="prof-mascot-card">
         <img id="prof-card-mascot-img" class="mascot-img js-mascot" alt="Mascot" style="width:48px;height:48px;flex-shrink:0">
         <div style="font-size:12.5px;font-weight:700;line-height:1.4" id="prof-mascot-text">
-          Cứ 30 điểm = 1 lượt quay tiền mặt (20k–100k hoặc +10 điểm · Quỹ 125k/tuần)!
+          Cứ 30 điểm = 1 lượt quay tiền mặt (10k–100k hoặc +10 điểm · Quỹ 125k/tuần)!
         </div>
       </div>
 
@@ -5450,27 +5450,28 @@ button {
       setMascot("prof-mascot-img", "happy");
       setMascot("prof-card-mascot-img", "cheer");
       pCard.className = "mascot-coach-card mood-cheer";
-      pText.textContent = `Cứ 30 điểm = 1 lượt quay tiền mặt (20k–100k hoặc +10 điểm)!`;
+      pText.textContent = `Cứ 30 điểm = 1 lượt quay tiền mặt (10k–100k hoặc +10 điểm)!`;
     } else if (isTop1) {
       setMascot("prof-mascot-img", "celebrate");
       setMascot("prof-card-mascot-img", "celebrate");
       pCard.className = "mascot-coach-card mood-celebrate";
-      pText.textContent = `Đang Top 1 và bạn có ${state.user.tickets} lượt quay tiền mặt (20k–100k)!`;
+      pText.textContent = `Đang Top 1 và bạn có ${state.user.tickets} lượt quay tiền mặt (10k–100k)!`;
     } else {
       setMascot("prof-mascot-img", "love");
       setMascot("prof-card-mascot-img", "wow");
       pCard.className = "mascot-coach-card mood-cheer";
-      pText.textContent = `Bạn đang có ${state.user.tickets} lượt quay tiền mặt (20k–100k hoặc +10 điểm)!`;
+      pText.textContent = `Bạn đang có ${state.user.tickets} lượt quay tiền mặt (10k–100k hoặc +10 điểm)!`;
     }
   }
 
   const PRIZES = [
-    { label: "20k", type: "cash", cashK: 20, points: 0, weight: 30, color: "#E8F3E1", text: "#10240A" },
-    { label: "30k", type: "cash", cashK: 30, points: 0, weight: 24, color: "#FFC83D", text: "#10240A" },
-    { label: "+10 điểm", type: "points", cashK: 0, points: 10, weight: 22, color: "#38761D", text: "#FFFFFF" },
-    { label: "50k", type: "cash", cashK: 50, points: 0, weight: 13, color: "#FF9F1C", text: "#10240A" },
-    { label: "60k", type: "cash", cashK: 60, points: 0, weight: 7, color: "#183611", text: "#FFC83D" },
-    { label: "100k", type: "cash", cashK: 100, points: 0, weight: 4, color: "#FFFFFF", text: "#10240A" }
+    // Mệnh giá nhỏ, nghiêng về ô thấp: trung bình ~17k/lượt => quỹ 125k/tuần chia được cho ~7 người trúng tiền
+    { label: "10k", type: "cash", cashK: 10, points: 0, weight: 35, color: "#E8F3E1", text: "#10240A" },
+    { label: "20k", type: "cash", cashK: 20, points: 0, weight: 25, color: "#FFC83D", text: "#10240A" },
+    { label: "+10 điểm", type: "points", cashK: 0, points: 10, weight: 20, color: "#38761D", text: "#FFFFFF" },
+    { label: "30k", type: "cash", cashK: 30, points: 0, weight: 12, color: "#FF9F1C", text: "#10240A" },
+    { label: "50k", type: "cash", cashK: 50, points: 0, weight: 6, color: "#183611", text: "#FFC83D" },
+    { label: "100k", type: "cash", cashK: 100, points: 0, weight: 2, color: "#FFFFFF", text: "#10240A" }
   ];
 
   let wheelAngle = 0;
@@ -6153,7 +6154,7 @@ button {
       const wheelSectionHtml = `
         <div class="card" style="background:#FFF8DF;border:1px solid rgba(255,159,28,0.35);box-shadow:none;padding:12px;margin-top:4px">
           <div class="row-between">
-            <b style="font-size:13.5px;color:#9A5200">🎡 Thưởng nóng Vòng quay (20k–100k)</b>
+            <b style="font-size:13.5px;color:#9A5200">🎡 Thưởng nóng Vòng quay (10k–100k)</b>
             <b class="tabular" style="font-size:13px;color:#9A5200">Đã dùng ${getWheelFundUsedK()}k / ${getWheelFundMaxK()}k</b>
           </div>
           ${wheelCashWins.length === 0
