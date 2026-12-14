@@ -2223,15 +2223,15 @@ button {
       <!-- Team Energy Bar -->
       <div class="energy-card" id="card-energy" role="button" tabindex="0">
         <div class="row-between">
-          <div style="font-weight:800;font-size:13.5px" id="energy-title">⚡ Năng lượng Edulife Hà Nội</div>
+          <div style="font-weight:800;font-size:13.5px" id="energy-title">📅 Suất nộp hôm nay</div>
           <div style="font-weight:800;color:var(--g1);font-size:14.5px" class="tabular" id="energy-count">0/15</div>
         </div>
         <div class="energy-track">
           <div class="energy-fill" id="energy-fill" style="width:0%"></div>
         </div>
         <div class="energy-milestones">
-          <span class="milestone-tag" id="m-75">⚡ Tối đa 15 review/ngày/cơ sở</span>
-          <span class="milestone-tag" id="m-150">🔥 Nạp đầy năng lượng hôm nay</span>
+          <span class="milestone-tag" id="m-75">Bài thứ 16 trở đi: 0 điểm</span>
+          <span class="milestone-tag" id="m-150">Còn 15 suất</span>
         </div>
       </div>
 
@@ -2240,6 +2240,7 @@ button {
         <span>⭐</span>
         <span>Nộp review ngay</span>
       </button>
+      <div style="font-size:12px;line-height:1.45;color:var(--ink-60);text-align:center;padding:0 8px">💚 Mỗi review 5 sao thật giúp khách mới <b style="color:var(--ink)">tin Edulife nhanh hơn</b> → chốt đơn sớm hơn.</div>
 
       <!-- Chuỗi ngày săn & Nhiệm vụ hôm nay (ghi nhận phong độ, không kèm thưởng) -->
       <div class="streak-card" id="streak-card"></div>
@@ -2567,6 +2568,14 @@ button {
           </div>
         </div>
 
+        <!-- Vì sao mình săn sao: thông điệp chung -->
+        <div class="card" style="background:var(--mint);box-shadow:none;display:flex;flex-direction:column;gap:8px">
+          <div class="rule-section-title">💚 Vì sao mình săn sao?</div>
+          <div style="font-size:12.8px;line-height:1.5">Trước khi gọi cho mình, phụ huynh và học viên mới thường xem Google Maps. Thấy nhiều review 5 sao thật, họ <b>tin nhanh hơn, bớt đắn đo, chốt đơn sớm hơn</b>.</div>
+          <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;font-weight:700"><span style="padding:4px 9px;border-radius:999px;background:#fff">⭐ Review thật</span><span>→</span><span style="padding:4px 9px;border-radius:999px;background:#fff">🤝 Khách mới tin hơn</span><span>→</span><span style="padding:4px 9px;border-radius:999px;background:#fff">📞 Chốt đơn nhanh hơn</span></div>
+          <div style="font-size:12.5px;line-height:1.5">Vì thế chỉ review <b>thật</b> mới có giá trị: không ép sao, không viết hộ.<br><b>Mỗi ngôi sao hôm nay là một học viên mới ngày mai.</b></div>
+        </div>
+
         <!-- 1. Chơi thế nào -->
         <div class="card" style="display:flex;flex-direction:column;gap:10px">
           <div class="rule-section-title">🚀 1. Chơi thế nào? (4 bước)</div>
@@ -2636,71 +2645,63 @@ button {
 
         <!-- 3. Giải thưởng -->
         <div class="card" style="display:flex;flex-direction:column;gap:9px">
-          <div class="rule-section-title">🏆 3. Giải thưởng</div>
-          <div class="rule-prize-box">
-            <b>🏢 Giải tập thể — cơ sở Nhất & Nhì mỗi tuần</b>
-            <div style="display:flex;flex-direction:column;gap:5px;margin:7px 0;font-size:12px">
-              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff">
-                <span><b>Tuần 1</b> (15/12–20/12) · Khởi động</span>
-                <b style="color:var(--leaf)">🥇 500k · 🥈 200k</b>
-              </div>
-              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff">
-                <span><b>Tuần 2</b> (21/12–27/12) · Tăng tốc</span>
-                <b style="color:var(--leaf)">🥇 500k · 🥈 200k</b>
-              </div>
-              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff">
-                <span><b>Tuần 3</b> (28/12–03/01) · Bứt phá</span>
-                <b style="color:var(--leaf)">🥇 600k · 🥈 300k</b>
-              </div>
-              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#FFF7E0;border:1px solid rgba(255,159,28,0.35)">
-                <span><b>Tuần 4</b> (04/01–10/01) · Chung kết</span>
-                <b style="color:#9A5200">🥇 800k · 🥈 400k</b>
-              </div>
+          <div class="rule-section-title">🏆 3. Giải thưởng · tổng 5.200.000đ</div>
+          <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px">
+            <div class="row-between" style="padding:8px 10px;border-radius:11px;background:var(--mint);gap:8px">
+              <span>🏢 <b>Giải cơ sở</b><br><span style="font-size:11.5px;color:var(--ink-60)">Cơ sở Nhất & Nhì mỗi tuần · để liên hoan</span></span>
+              <b class="tabular" style="white-space:nowrap">3.500.000đ</b>
             </div>
-            • Mỗi tuần tính lại từ đầu — tuần nào cũng có cơ hội.<br>
-            • BTC giao tiền giải cho quản lý cơ sở để <b>liên hoan cả cơ sở</b> (trà sữa, ăn uống chung…).<br>
-            • Chốt kết quả lúc <b>23:59 Chủ nhật</b>, chi giải sau 7 ngày kiểm tra (Tuần 4 chi ngày <b>17/01/2027</b>).
+            <div class="row-between" style="padding:8px 10px;border-radius:11px;background:#FFF7E0;gap:8px">
+              <span>💸 <b>Thưởng nóng</b><br><span style="font-size:11.5px;color:var(--ink-60)">50k mỗi Review vàng · <span class="js-gold-max">6</span> suất/tuần</span></span>
+              <b class="tabular" style="white-space:nowrap">1.200.000đ</b>
+            </div>
+            <div class="row-between" style="padding:8px 10px;border-radius:11px;background:var(--mint);gap:8px">
+              <span>🎡 <b>Vòng quay</b><br><span style="font-size:11.5px;color:var(--ink-60)">Cứ 30 điểm 1 lượt · trúng 20k–100k</span></span>
+              <b class="tabular" style="white-space:nowrap">500.000đ</b>
+            </div>
+          </div>
+          <div style="font-size:12.5px;line-height:1.45">👉 <b>Mỗi bài 5 sao của bạn cộng điểm cho bạn, cho cả cơ sở, và đưa bạn gần lượt quay tiếp theo.</b></div>
+          <div class="rule-prize-box">
+            <b>🏢 Giải cơ sở — mỗi tuần 2 giải</b>
+            <div style="display:flex;flex-direction:column;gap:5px;margin:7px 0;font-size:12px">
+              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>Tuần 1</b> · 15–20/12</span><b style="color:var(--leaf)">🥇 500k · 🥈 200k</b></div>
+              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>Tuần 2</b> · 21–27/12</span><b style="color:var(--leaf)">🥇 500k · 🥈 200k</b></div>
+              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>Tuần 3</b> · 28/12–03/01</span><b style="color:var(--leaf)">🥇 600k · 🥈 300k</b></div>
+              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#FFF7E0;border:1px solid rgba(255,159,28,0.35)"><span><b>Tuần 4</b> · 04–10/01</span><b style="color:#9A5200">🥇 800k · 🥈 400k</b></div>
+            </div>
+            • Tiền giao quản lý cơ sở để <b>liên hoan cả cơ sở</b>.<br>
+            • Mỗi tuần tính lại từ đầu. Chốt <b>23:59 Chủ nhật</b>, chi sau 7 ngày kiểm tra.
           </div>
           <div class="rule-prize-box">
-            <b>📊 Cơ sở nào thắng? — cơ sở ít người vẫn thắng được</b><br>
-            Không so tổng điểm, vì cơ sở đông người lúc nào cũng nhiều điểm hơn. App chấm mỗi cơ sở một <b>chỉ số thang 100</b>, gồm 2 phần:<br>
-            🎯 <b>Tối đa 70 — Đạt chỉ tiêu:</b> mỗi người góp <b>40 điểm/tuần</b> (khoảng 2 bài 5 sao có viết dài và có ảnh). Cả cơ sở đạt đủ chỉ tiêu → <b>70</b>; đạt một nửa → <b>35</b>.<br>
-            🙋 <b>Tối đa 30 — Ai cũng tham gia:</b> tất cả mọi người đều có bài được điểm → <b>30</b>; một nửa số người có bài → <b>15</b>.
-            <div style="font-size:12px;font-weight:700;margin:8px 0 4px">Chỉ tiêu mỗi tuần của từng cơ sở:</div>
-            <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:4px;font-size:12px">
+            <b>📊 Cơ sở nào thắng?</b><br>
+            Không so tổng điểm — vì cơ sở đông người sẽ luôn thắng. App chấm mỗi cơ sở theo <b>thang 100</b>:<br>
+            🎯 <b>Đạt chỉ tiêu:</b> tối đa <b>70</b> (đạt một nửa → 35)<br>
+            🙋 <b>Ai cũng có bài:</b> tối đa <b>30</b> (một nửa số người → 15)
+            <div style="font-size:12px;font-weight:700;margin:8px 0 4px">Chỉ tiêu = mỗi người 40 điểm/tuần (≈ 2 bài 5 sao):</div>
+            <div style="display:flex;flex-direction:column;gap:5px;margin-bottom:6px;font-size:12px">
               <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>HCM - Q.BT</b> · 13 người</span><b class="tabular">520 điểm</b></div>
               <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>Hà Nội</b> · 11 người</span><b class="tabular">440 điểm</b></div>
               <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>HCM - Q.10</b> · 10 người</span><b class="tabular">400 điểm</b></div>
               <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>Đà Nẵng</b> · 4 người</span><b class="tabular">160 điểm</b></div>
             </div>
-            <div style="font-size:11.5px;color:var(--ink-60);margin-bottom:6px">Tuần 1 chỉ có 6 ngày nên chỉ tiêu thấp hơn một chút.</div>
             <b>Ví dụ:</b><br>
-            ✅ <b>Đà Nẵng</b>: 4 người, ai cũng có bài, được 160 điểm (đủ chỉ tiêu) → 70 + 30 = <b>100</b><br>
-            ⚠️ <b>HCM - Q.10</b>: được 200 điểm (nhiều hơn), nhưng mới đạt nửa chỉ tiêu, 5/10 người có bài → 35 + 15 = <b>50</b><br>
-            → <b>Đà Nẵng xếp trên</b> vì cả cơ sở cùng làm.<br>
-            • Vượt chỉ tiêu vẫn được cộng thêm, nhưng chỉ tính đến gấp rưỡi — để 1–2 người không gánh cả cơ sở.<br>
-            • Bằng chỉ số: cơ sở đạt % chỉ tiêu cao hơn xếp trên → rồi đến cơ sở nhiều <b>Review vàng</b> hơn → vẫn bằng thì <b>chia đều</b> giải.<br>
-            • Điểm của bạn tính cho cơ sở bạn chọn khi tạo tài khoản.<br>
-            👉 <b>Chỉ cần nhớ: mỗi tuần, mỗi người 2 bài 5 sao.</b> App tự tính, xem ở <b>BXH → 4 Cơ sở</b>.
+            ✅ <b>Đà Nẵng</b>: 4/4 người có bài, đủ 160 điểm → 70 + 30 = <b>100</b><br>
+            ⚠️ <b>HCM - Q.10</b>: 200 điểm (nhiều hơn) nhưng mới đạt nửa chỉ tiêu, 5/10 người có bài → 35 + 15 = <b>50</b><br>
+            → <b>Đà Nẵng thắng</b> vì cả cơ sở cùng làm.
+            <div style="font-size:11.5px;color:var(--ink-60);margin-top:6px;line-height:1.45">Vượt chỉ tiêu được cộng thêm, tối đa gấp rưỡi. Bằng chỉ số: xét % chỉ tiêu → số Review vàng → chia đều giải. Điểm tính cho cơ sở bạn chọn khi tạo tài khoản. Tuần 1 chỉ 6 ngày nên chỉ tiêu thấp hơn chút.</div>
           </div>
           <div class="rule-prize-box gold">
-            <b>💸 Thưởng nóng Review vàng — 50.000đ / bài</b><br>
-            • Cả 4 cơ sở dùng chung <b><span class="js-gold-max">6</span> suất mỗi tuần</b> — bài vàng <b>nộp sớm hơn</b> (và được duyệt) lấy suất trước.<br>
-            • Suất tuần này chưa dùng hết sẽ <b>dồn sang tuần sau</b>.<br>
-            • Hết suất vẫn được <b>+10 điểm</b> (bài hiện “Hết quỹ tuần”). Xem số suất còn lại ở ô <b>Review vàng</b> trên Trang chủ.
+            <b>💸 Thưởng nóng — 50.000đ mỗi Review vàng</b><br>
+            • <b>Review vàng</b> = 5 sao + ảnh chứng chỉ hoặc bảng điểm rõ tên.<br>
+            • <b><span class="js-gold-max">6</span> suất/tuần</b> chung 4 cơ sở — <b>ai nộp trước lấy trước</b>; suất thừa dồn sang tuần sau.<br>
+            • Hết suất: vẫn <b>+10 điểm</b>, không có 50k. Xem suất còn lại ở Trang chủ.
           </div>
           <div class="rule-prize-box">
-            <b>🎡 Vòng quay tiền mặt — quỹ 500.000đ</b><br>
-            • Cứ <b>30 điểm</b> (cộng dồn cả chương trình) = <b>1 lượt quay</b>. Bấm nút 🎡 trên Trang chủ để quay.<br>
-            • 6 ô: <b>+10 điểm</b> (cộng vào điểm tuần bạn quay), <b>20k</b>, <b>30k</b>, <b>50k</b>, <b>60k</b>, <b>100k</b>. Tiền trúng do BTC chi.<br>
-            • Quỹ 500k dùng chung 4 cơ sở — <b>quay sớm có lợi</b>; hết quỹ thì chỉ còn ô +10 điểm.
+            <b>🎡 Vòng quay — quỹ 500.000đ</b><br>
+            • Cứ <b>30 điểm</b> = <b>1 lượt quay</b> (cộng dồn cả chương trình), quay ở Trang chủ.<br>
+            • Trúng <b>20k, 30k, 50k, 60k, 100k</b> hoặc <b>+10 điểm</b>. Quỹ chung 4 cơ sở — <b>quay sớm có lợi</b>.
           </div>
-          <div style="font-size:11.8px;color:var(--ink-60);line-height:1.5">
-            ⚡ <b>Năng lượng tập thể:</b> mỗi review hợp lệ nạp +1 năng lượng cho cả hệ thống (mục tiêu 150 bài/tuần).<br>
-            🔥 <b>Chuỗi ngày săn & Nhiệm vụ hôm nay:</b> mỗi ngày nộp ít nhất 1 bài để chuỗi tăng dần; hoàn thành 3 nhiệm vụ nhỏ mỗi ngày.<br>
-            🏅 <b>Huy hiệu:</b> 9 huy hiệu mở khóa theo thành tích (bài đầu tiên, Review vàng, chuỗi 3/7 ngày, 100 điểm/tuần, Top 1…).<br>
-            <i>Các mục trên để ghi nhận phong độ & cổ vũ tinh thần, không kèm thưởng.</i>
-          </div>
+          <div style="font-size:11.5px;color:var(--ink-60);line-height:1.45">⚡ Năng lượng tập thể, 🔥 chuỗi ngày săn, 🏅 huy hiệu: chỉ để cổ vũ, không kèm tiền.</div>
         </div>
 
         <!-- 4. Luật chơi đẹp -->
@@ -3087,6 +3088,7 @@ button {
       </div>
       <div style="font-size:23px;font-weight:900;letter-spacing:-0.02em;margin-top:4px">SĂN SAO EDULIFE</div>
       <div style="font-size:13px;color:#FFF4CC;font-weight:600">Xin chào thợ săn Sao Edulife <span class="wave-hand">👋</span>✨</div>
+      <div style="font-size:12px;color:rgba(255,255,255,0.82);margin-top:4px;line-height:1.45;text-align:center">⭐ Review thật → 🤝 Khách mới tin hơn → 📞 Chốt đơn nhanh hơn</div>
     </div>
 
     <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
@@ -4186,17 +4188,15 @@ button {
     const maxE = homeScope === "branch" ? bMax : state.energyMax;
     const pct = Math.min(100, (curE / maxE) * 100);
     document.getElementById("energy-title").textContent = homeScope === "branch"
-      ? `⚡ Năng lượng hôm nay · ${bLabel(myBranch)}`
-      : `⚡ Năng lượng Edulife toàn hệ thống · Tuần ${getCurrentCampaignWeek()}`;
-    document.getElementById("energy-count").textContent = homeScope === "branch"
-      ? `${curE}/${bMax} bài/ngày`
-      : `${curE}/${maxE}`;
+      ? `📅 Suất nộp hôm nay · ${bLabel(myBranch)}`
+      : `⚡ Năng lượng tập thể · Tuần ${getCurrentCampaignWeek()}`;
+    document.getElementById("energy-count").textContent = `${curE}/${homeScope === "branch" ? bMax : maxE} bài`;
     document.getElementById("energy-fill").style.width = pct.toFixed(1) + "%";
     if (homeScope === "branch") {
       document.getElementById("m-75").classList.toggle("unlocked", curE > 0);
       document.getElementById("m-150").classList.toggle("unlocked", curE >= bMax);
-      document.getElementById("m-75").textContent = `Tối đa ${bMax} review/ngày/cơ sở`;
-      document.getElementById("m-150").textContent = curE >= bMax ? `Đã đủ ${bMax}/${bMax} hôm nay ✓` : `Còn ${bMax - curE} suất hôm nay`;
+      document.getElementById("m-75").textContent = `Bài thứ ${bMax + 1} trở đi: 0 điểm`;
+      document.getElementById("m-150").textContent = curE >= bMax ? `Hết suất hôm nay` : `Còn ${bMax - curE} suất`;
     } else {
       document.getElementById("m-75").classList.toggle("unlocked", curE >= Math.round(maxE / 2));
       document.getElementById("m-150").classList.toggle("unlocked", curE >= maxE);
@@ -4359,11 +4359,11 @@ button {
     }).join("");
     openModal(`
       <div class="row-between" style="margin-bottom:10px">
-        <b style="font-size:16px">⚡ Năng lượng Edulife</b>
+        <b style="font-size:16px">📅 Suất nộp & ⚡ Năng lượng</b>
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
       </div>
       <div class="card" style="background:var(--mint-light);box-shadow:none;padding:12px">
-        <div class="row-between" style="font-size:13px"><b>Toàn hệ thống · Tuần ${getCurrentCampaignWeek()}</b><b style="color:var(--leaf)">${getWeeklyEnergy()}/${state.energyMax} bài</b></div><div style="font-size:11px;color:var(--ink-60);margin-top:2px">Mỗi review hợp lệ nạp +1 năng lượng · chỉ để cổ vũ, không kèm thưởng</div><div style="font-size:11.5px;font-weight:800;margin-top:10px">Hôm nay từng cơ sở (tối đa ${bMax} review/ngày)</div>
+        <div class="row-between" style="font-size:13px"><b>⚡ Năng lượng tập thể · Tuần ${getCurrentCampaignWeek()}</b><b style="color:var(--leaf)">${getWeeklyEnergy()}/${state.energyMax} bài</b></div><div style="font-size:11px;color:var(--ink-60);margin-top:2px">Mỗi review hợp lệ nạp +1 năng lượng · chỉ để cổ vũ, không kèm thưởng</div><div style="font-size:11.5px;font-weight:800;margin-top:10px">📅 Suất nộp hôm nay (mỗi cơ sở ${bMax} bài, bài thứ ${bMax + 1} trở đi: 0 điểm)</div>
         ${branchRows}
       </div>
       <button class="btn-primary" style="margin-top:14px" onclick="document.getElementById('modal-backdrop').classList.remove('open')">Đóng</button>
