@@ -1501,6 +1501,17 @@ button {
   transition: all 0.16s ease;
 }
 
+.pw-wrap { position: relative; }
+.pw-wrap .field-input { padding-right: 50px; }
+.pw-toggle {
+  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
+  width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent;
+  font-size: 19px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
+}
+.pw-toggle:focus-visible { outline: 2px solid var(--leaf); outline-offset: 1px; }
+.remember-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink-60); cursor: pointer; user-select: none; }
+.remember-row input { width: 17px; height: 17px; accent-color: var(--leaf); flex-shrink: 0; margin: 0; }
+.remember-hint { font-size: 11px; color: var(--ink-60); line-height: 1.4; margin-top: -6px; }
 .auth-tab.on {
   background: var(--ink);
   color: var(--white);
@@ -2573,7 +2584,8 @@ button {
           <div class="rule-section-title">💚 Vì sao mình săn sao?</div>
           <div style="font-size:12.8px;line-height:1.5">Trước khi gọi cho mình, phụ huynh và học viên mới thường xem Google Maps. Thấy nhiều review 5 sao thật, họ <b>tin nhanh hơn, bớt đắn đo, chốt đơn sớm hơn</b>.</div>
           <div style="display:flex;flex-wrap:wrap;align-items:center;gap:5px;font-size:12px;font-weight:700"><span style="padding:4px 9px;border-radius:999px;background:#fff">⭐ Review thật</span><span>→</span><span style="padding:4px 9px;border-radius:999px;background:#fff">🤝 Khách mới tin hơn</span><span>→</span><span style="padding:4px 9px;border-radius:999px;background:#fff">📞 Chốt đơn nhanh hơn</span></div>
-          <div style="font-size:12.5px;line-height:1.5">Vì thế chỉ review <b>thật</b> mới có giá trị: không ép sao, không viết hộ.<br><b>Mỗi ngôi sao hôm nay là một học viên mới ngày mai.</b></div>
+          <div style="font-size:12.5px;line-height:1.5">Vì thế chỉ review <b>thật</b> mới có giá trị: không ép sao, không viết hộ.</div>
+          <div style="margin-top:8px;padding:8px 10px;border-radius:12px;background:var(--leaf);color:#fff;text-align:center;font-size:13.5px;font-weight:900;letter-spacing:0.01em;line-height:1.35"><span style="white-space:nowrap">⭐ <span style="color:#FFC83D">1 SAO</span> HÔM NAY <span style="color:#FFC83D">→</span></span> <span style="white-space:nowrap">🤝 <span style="color:#FFC83D">1 KHÁCH HÀNG</span> NGÀY MAI</span></div>
         </div>
 
         <!-- 1. Chơi thế nào -->
@@ -3090,7 +3102,12 @@ button {
       </div>
       <div style="font-size:23px;font-weight:900;letter-spacing:-0.02em;margin-top:4px">SĂN SAO EDULIFE</div>
       <div style="font-size:13px;color:#FFF4CC;font-weight:600">Xin chào thợ săn Sao Edulife <span class="wave-hand">👋</span>✨</div>
-      <div style="font-size:12px;color:rgba(255,255,255,0.82);margin-top:4px;line-height:1.45;text-align:center">⭐ Review thật → 🤝 Khách mới tin hơn → 📞 Chốt đơn nhanh hơn</div>
+      <div class="auth-slogan" style="margin-top:10px;padding:9px 12px 8px;border-radius:14px;background:rgba(255,200,61,0.14);border:1.5px solid rgba(255,200,61,0.65);box-shadow:0 0 18px rgba(255,200,61,0.22);text-align:center">
+        <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2px 7px;font-size:14.5px;font-weight:900;letter-spacing:0.01em;color:#fff;line-height:1.3">
+          <span>⭐ <span style="color:#FFC83D">1 SAO</span> HÔM NAY</span><span style="color:#FFC83D">→</span><span>🤝 <span style="color:#FFC83D">1 KHÁCH HÀNG</span> NGÀY MAI</span>
+        </div>
+        <div style="font-size:11.5px;color:rgba(255,255,255,0.9);margin-top:4px;font-weight:600;line-height:1.4">Review thật → Khách mới tin hơn → Chốt đơn nhanh hơn</div>
+      </div>
     </div>
 
     <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
@@ -3099,12 +3116,13 @@ button {
         <button type="button" class="auth-tab" data-auth-mode="register">Tạo tài khoản</button>
       </div>
 
+      <form id="auth-form" autocomplete="on" novalidate style="display:flex;flex-direction:column;gap:12px;margin:0">
       <div class="auth-error" id="auth-error"></div>
 
       <div id="auth-register-fields" style="display:none;flex-direction:column;gap:12px">
         <div class="field-group">
           <label class="label-caps" for="auth-name">Họ và tên</label>
-          <input id="auth-name" class="field-input" type="text" placeholder="VD: Nguyễn Minh Anh">
+          <input id="auth-name" name="name" class="field-input" type="text" autocomplete="name" placeholder="VD: Nguyễn Minh Anh">
         </div>
         <div class="field-group">
           <label class="label-caps" for="auth-branch">Cơ sở làm việc</label>
@@ -3119,15 +3137,22 @@ button {
 
       <div class="field-group">
         <label class="label-caps" for="auth-email">Email</label>
-        <input id="auth-email" class="field-input" type="email" placeholder="ban@gmail.com">
+        <input id="auth-email" name="email" class="field-input" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="ban@gmail.com">
       </div>
 
       <div class="field-group">
         <label class="label-caps" for="auth-password">Mật khẩu</label>
-        <input id="auth-password" class="field-input" type="password" placeholder="Tối thiểu 6 ký tự">
+        <div class="pw-wrap">
+          <input id="auth-password" name="password" class="field-input" type="password" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự">
+          <button type="button" class="pw-toggle" id="btn-toggle-pw" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu">👁️</button>
+        </div>
       </div>
 
-      <button type="button" class="btn-primary" id="btn-auth-submit" style="margin-top:4px">Vào săn sao ngay!</button>
+      <label class="remember-row" for="auth-remember"><input type="checkbox" id="auth-remember" checked>Ghi nhớ email trên máy này</label>
+      <div class="remember-hint">💡 Khi trình duyệt hỏi <b>“Lưu mật khẩu?”</b>, bấm <b>Lưu</b> để lần sau tự điền. Máy dùng chung thì đừng lưu.</div>
+
+      <button type="submit" class="btn-primary" id="btn-auth-submit" style="margin-top:4px">Vào săn sao ngay!</button>
+      </form>
           </div>
   </div>
 </div>
@@ -6297,8 +6322,44 @@ button {
     authError.classList.toggle("show", Boolean(msg));
   }
 
+  // Ghi nhớ email (KHÔNG lưu mật khẩu trong app — để trình duyệt/trình quản lý mật khẩu lo phần đó)
+  const AUTH_EMAIL_KEY = "sansao_last_email";
+  const AUTH_REMEMBER_KEY = "sansao_remember_email";
+  function rememberAuthEmail(email) {
+    const on = document.getElementById("auth-remember").checked;
+    try {
+      localStorage.setItem(AUTH_REMEMBER_KEY, on ? "1" : "0");
+      if (on && email) localStorage.setItem(AUTH_EMAIL_KEY, email);
+      else localStorage.removeItem(AUTH_EMAIL_KEY);
+    } catch (e) {}
+  }
+  function setPasswordVisible(show) {
+    const inp = document.getElementById("auth-password");
+    const tg = document.getElementById("btn-toggle-pw");
+    inp.type = show ? "text" : "password";
+    tg.textContent = show ? "🙈" : "👁️";
+    tg.setAttribute("aria-pressed", show ? "true" : "false");
+    tg.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
+    tg.title = show ? "Ẩn mật khẩu" : "Hiện mật khẩu";
+  }
+  document.getElementById("btn-toggle-pw").addEventListener("click", () => {
+    const inp = document.getElementById("auth-password");
+    setPasswordVisible(inp.type === "password");
+    inp.focus();
+  });
+
   function openAuthOverlay(mode) {
     authMode = mode || "login";
+    const pwInp = document.getElementById("auth-password");
+    pwInp.setAttribute("autocomplete", authMode === "register" ? "new-password" : "current-password");
+    setPasswordVisible(false);
+    try {
+      const remember = localStorage.getItem(AUTH_REMEMBER_KEY) !== "0";
+      document.getElementById("auth-remember").checked = remember;
+      const saved = localStorage.getItem(AUTH_EMAIL_KEY);
+      const emInp = document.getElementById("auth-email");
+      if (remember && saved && !emInp.value) emInp.value = saved;
+    } catch (e) {}
     document.querySelectorAll("#auth-tabs .auth-tab").forEach(b => b.classList.toggle("on", b.dataset.authMode === authMode));
     document.getElementById("auth-register-fields").style.display = authMode === "register" ? "flex" : "none";
     document.getElementById("btn-auth-submit").textContent = authMode === "register" ? "Tạo tài khoản & bắt đầu!" : "Vào săn sao ngay!";
@@ -6309,6 +6370,10 @@ button {
 
   function closeAuthOverlay() {
     authOverlay.classList.remove("open");
+    // Vào app rồi thì xóa mật khẩu khỏi ô nhập: máy dùng chung, người sau không bấm 👁️ xem được
+    const pwInp = document.getElementById("auth-password");
+    if (pwInp) pwInp.value = "";
+    setPasswordVisible(false);
   }
 
   document.querySelectorAll("#auth-tabs .auth-tab").forEach(btn => {
@@ -6602,7 +6667,8 @@ button {
     if (profBtn) profBtn.style.display = canAdmin ? "flex" : "none";
   }
 
-  document.getElementById("btn-auth-submit").addEventListener("click", async () => {
+  document.getElementById("auth-form").addEventListener("submit", async (ev) => {
+    ev.preventDefault();
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
     const fullName = document.getElementById("auth-name").value.trim();
@@ -6638,6 +6704,7 @@ button {
             options: { data: { full_name: fullName, branch } }
           });
           if (error) throw error;
+          rememberAuthEmail(email);
           if (data.session) {
             currentSession = data.session;
             await syncFromSupabase();
@@ -6651,6 +6718,7 @@ button {
         } else {
           const { data, error } = await sb.auth.signInWithPassword({ email, password });
           if (error) throw error;
+          rememberAuthEmail(email);
           currentSession = data.session;
           await syncFromSupabase();
           subscribeRealtimeReviews();
