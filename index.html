@@ -383,23 +383,51 @@ button {
 }
 /* Thông điệp chính ở Trang chủ */
 .home-slogan {
-  padding: 14px 16px 13px;
-  border-radius: 16px;
+  position: relative;
+  overflow: hidden;
+  padding: 15px 16px 12px;
+  border-radius: 18px;
   background: #FFC83D;
-  color: #1C2A12;
+  color: #10240A;
 }
-.home-slogan .hs-line {
-  font-size: clamp(18px, 5.8vw, 22px);
+.home-slogan .hs-deco {
+  position: absolute;
+  right: -22px;
+  top: -26px;
+  width: 116px;
+  height: 116px;
+  fill: #fff;
+  opacity: 0.24;
+  transform: rotate(14deg);
+  pointer-events: none;
+}
+.home-slogan .hs-eq { position: relative; display: flex; align-items: center; justify-content: space-between; gap: 4px; }
+.home-slogan .hs-unit { display: flex; align-items: flex-end; gap: clamp(5px, 1.8vw, 8px); }
+.home-slogan .hs-num {
+  font-size: clamp(44px, 15vw, 58px);
   font-weight: 900;
-  line-height: 1.22;
-  letter-spacing: -0.015em;
+  line-height: 0.8;
+  letter-spacing: -0.05em;
 }
-.home-slogan .hs-line.hs-green { color: #0A6B3A; }
+.home-slogan .hs-num.hs-green { color: #0A6B3A; }
+.home-slogan .hs-lab {
+  display: flex;
+  flex-direction: column;
+  padding-bottom: 1px;
+  font-size: clamp(12px, 3.7vw, 14px);
+  font-weight: 800;
+  line-height: 1.15;
+}
+.home-slogan .hs-stars { margin-bottom: 2px; font-size: 10px; letter-spacing: 1px; color: #B3261E; }
+.home-slogan .hs-arrow { flex: none; width: clamp(26px, 9vw, 38px); height: auto; color: #10240A; opacity: 0.7; }
 .home-slogan .hs-sub {
-  margin-top: 7px;
+  position: relative;
+  margin-top: 11px;
+  padding-top: 8px;
+  border-top: 1.5px solid rgba(16, 36, 10, 0.14);
   font-size: 12.5px;
   font-weight: 700;
-  color: rgba(28, 42, 18, 0.7);
+  color: rgba(16, 36, 10, 0.72);
 }
 .brand-logo {
   display: block;
@@ -2272,9 +2300,13 @@ button {
 
     <div class="home-body">
       <!-- Thông điệp chính -->
-      <div class="home-slogan" role="note">
-        <div class="hs-line">5 sao hôm nay,</div>
-        <div class="hs-line hs-green">1 khách hàng ngày mai.</div>
+      <div class="home-slogan" role="note" aria-label="5 sao hôm nay, 1 khách hàng ngày mai. Sao của cơ sở – cả nhà cùng giữ.">
+        <svg class="hs-deco" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.5l2.9 5.9 6.5.9-4.7 4.6 1.1 6.5L12 17.3l-5.8 3.1 1.1-6.5-4.7-4.6 6.5-.9z"/></svg>
+        <div class="hs-eq" aria-hidden="true">
+          <div class="hs-unit"><span class="hs-num">5</span><span class="hs-lab"><span class="hs-stars">★★★★★</span>sao<br>hôm nay</span></div>
+          <svg class="hs-arrow" viewBox="0 0 40 24"><path d="M3 16C11 5 23 4 33 11.5" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/><path d="M26.5 6.5 34 12l-8.2 3.4" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <div class="hs-unit"><span class="hs-num hs-green">1</span><span class="hs-lab">khách hàng<br>ngày mai</span></div>
+        </div>
         <div class="hs-sub">Sao của cơ sở – cả nhà cùng giữ.</div>
       </div>
 
