@@ -1566,6 +1566,23 @@ button {
   margin-bottom: 14px;
 }
 
+/* Đăng nhập bằng Lark */
+.auth-or { display: flex; align-items: center; gap: 10px; color: var(--ink-60); font-size: 12px; font-weight: 700; }
+.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: rgba(16, 36, 10, 0.15); }
+.btn-lark {
+  height: 48px; border-radius: 14px; border: 1.5px solid #3370FF; background: #fff;
+  color: #1F2329; font-weight: 800; font-size: 15px; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+}
+.btn-lark:disabled { opacity: 0.6; cursor: default; }
+.btn-lark .lk-dot { width: 10px; height: 10px; border-radius: 3px; background: #3370FF; transform: rotate(45deg); }
+.np-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.np-branch {
+  padding: 12px 8px; border-radius: 12px; border: 1.5px solid rgba(16, 36, 10, 0.15); background: #fff;
+  font-weight: 800; font-size: 14px; color: var(--ink); cursor: pointer;
+}
+.np-branch.on { border-color: var(--g1, #38761D); background: #E8F3E1; }
+
 .auth-tab {
   padding: 10px 8px;
   border-radius: 11px;
@@ -3245,6 +3262,10 @@ button {
 
       <button type="submit" class="btn-primary" id="btn-auth-submit" style="margin-top:4px">Vào săn sao ngay!</button>
       </form>
+      <div id="lark-login-wrap" style="display:none;flex-direction:column;gap:10px">
+        <div class="auth-or">hoặc</div>
+        <button type="button" class="btn-lark" id="btn-auth-lark"><span class="lk-dot"></span><span id="btn-auth-lark-txt">Đăng nhập bằng Lark</span></button>
+      </div>
           </div>
   </div>
 </div>
@@ -3538,7 +3559,7 @@ button {
   }
 
   modalBackdrop.addEventListener("click", (e) => {
-    if (e.target === modalBackdrop) closeModal();
+    if (e.target === modalBackdrop && !modalBackdrop.dataset.locked) closeModal();
   });
 
   // ==================== HIỆU ỨNG (FX) & ĐỘNG LỰC CHƠI ĐỀU ====================
@@ -6451,6 +6472,26 @@ button {
   let currentSession = null;
   let authMode = "login";
 
+  // Đăng nhập bằng Lark: nhà cung cấp tuỳ chỉnh trên Supabase, đi qua trạm chuyển Edge Function "lark-oauth".
+  // Đang thử nghiệm: nút chỉ hiện khi mở link có ?lark=1. Thử thành công thì đổi LARK_LOGIN_ENABLED = true.
+  const LARK_PROVIDER = "custom:lark";
+  const LARK_LOGIN_ENABLED = false;
+  let larkTestMode = false;
+  try {
+    if (/[?&]lark=1(&|$)/.test(location.search)) sessionStorage.setItem("sansao_lark_test", "1");
+    larkTestMode = sessionStorage.getItem("sansao_lark_test") === "1";
+  } catch (e) {}
+
+  // Lỗi do Lark/Supabase trả về trên đường dẫn sau khi đăng nhập thất bại
+  function readOAuthError() {
+    const p = new URLSearchParams(location.search);
+    const h = new URLSearchParams((location.hash || "").replace(/^#/, ""));
+    const d = p.get("error_description") || h.get("error_description") || p.get("error") || h.get("error");
+    if (!d) return "";
+    try { history.replaceState(null, "", location.pathname); } catch (e) {}
+    return String(d).replace(/\+/g, " ");
+  }
+
   const authOverlay = document.getElementById("auth-overlay");
   const authError = document.getElementById("auth-error");
 
@@ -6517,6 +6558,62 @@ button {
     btn.addEventListener("click", () => openAuthOverlay(btn.dataset.authMode));
   });
 
+  const larkWrap = document.getElementById("lark-login-wrap");
+  if (larkWrap && isCloudMode && sb && (LARK_LOGIN_ENABLED || larkTestMode)) larkWrap.style.display = "flex";
+  const btnLark = document.getElementById("btn-auth-lark");
+  if (btnLark) btnLark.addEventListener("click", async () => {
+    if (!sb) return;
+    showAuthError("");
+    const txt = document.getElementById("btn-auth-lark-txt");
+    btnLark.disabled = true;
+    txt.textContent = "Đang mở Lark...";
+    try {
+      const { error } = await sb.auth.signInWithOAuth({
+        provider: LARK_PROVIDER,
+        options: { redirectTo: location.origin + location.pathname }
+      });
+      if (error) throw error;
+    } catch (err) {
+      showAuthError("Chưa đăng nhập bằng Lark được: " + ((err && err.message) || err));
+      btnLark.disabled = false;
+      txt.textContent = "Đăng nhập bằng Lark";
+    }
+  });
+
+  // Người mới vào bằng Lark chưa có cơ sở: hỏi tên + cơ sở một lần trước khi tạo hồ sơ
+  function askNewProfile(defaultName) {
+    return new Promise(resolve => {
+      const opts = BRANCHES.map(b => `<button type="button" class="np-branch" data-b="${esc(b)}">${esc(bLabel(b))}</button>`).join("");
+      openModal(`
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div style="font-size:19px;font-weight:900">Chào mừng thợ săn mới! 👋</div>
+          <div style="font-size:13px;color:var(--ink-60);line-height:1.45">Bạn làm ở cơ sở nào? Điểm của bạn sẽ góp cho cơ sở này, chỉ chọn <b>một lần</b>.</div>
+          <div class="field-group">
+            <label class="label-caps" for="np-name">Họ và tên</label>
+            <input id="np-name" class="field-input" type="text" autocomplete="name" value="${esc(defaultName)}">
+          </div>
+          <div class="np-grid">${opts}</div>
+          <div class="auth-error" id="np-error"></div>
+          <button type="button" class="btn-primary" id="np-ok">Bắt đầu săn sao</button>
+        </div>`);
+      modalBackdrop.dataset.locked = "1";
+      let chosen = "";
+      modalContent.querySelectorAll(".np-branch").forEach(b => b.addEventListener("click", () => {
+        chosen = b.dataset.b;
+        modalContent.querySelectorAll(".np-branch").forEach(x => x.classList.toggle("on", x === b));
+      }));
+      document.getElementById("np-ok").addEventListener("click", () => {
+        const name = (document.getElementById("np-name").value || "").trim();
+        const errEl = document.getElementById("np-error");
+        if (!name) { errEl.textContent = "Nhập họ và tên giúp BTC nhé."; errEl.style.display = "block"; return; }
+        if (!chosen) { errEl.textContent = "Chọn cơ sở bạn đang làm việc."; errEl.style.display = "block"; return; }
+        delete modalBackdrop.dataset.locked;
+        closeModal();
+        resolve({ name, branch: chosen });
+      });
+    });
+  }
+
   const btnAuthDemo = document.getElementById("btn-auth-demo");
   if (btnAuthDemo) btnAuthDemo.addEventListener("click", () => {
     closeAuthOverlay();
@@ -6571,8 +6668,9 @@ button {
     const u = currentSession.user;
     const uid = u.id;
     const uEmail = (u.email || "").toLowerCase();
-    const metaName = (u.user_metadata && u.user_metadata.full_name) || uEmail.split("@")[0] || "Thợ săn";
-    const metaBranch = (u.user_metadata && u.user_metadata.branch) || "Hà Nội";
+    const md = u.user_metadata || {};
+    let metaName = md.full_name || md.name || uEmail.split("@")[0] || "Thợ săn";
+    let metaBranch = md.branch || "Hà Nội";
     const isAdminEmail = ADMIN_EMAILS.includes(uEmail);
     const firstSyncForUser = lastSyncedUid !== uid;
 
@@ -6638,6 +6736,14 @@ button {
 
     // Tự tạo hồ sơ nếu tài khoản chưa có dòng profiles
     let myProf = profiles.find(p => p.id === uid);
+    if (!myProf && !profRes.error && !md.branch) {
+      // Vào bằng Lark lần đầu: chưa chọn cơ sở
+      const picked = await askNewProfile(metaName);
+      if (!currentSession || currentSession.user.id !== uid) return;
+      metaName = picked.name;
+      metaBranch = picked.branch;
+      try { await sb.auth.updateUser({ data: { full_name: metaName, branch: metaBranch } }); } catch (e) {}
+    }
     if (!myProf && !profRes.error) {
       const { data: inserted, error: insErr } = await sb.from("profiles").upsert({
         id: uid,
@@ -7060,6 +7166,8 @@ button {
         subscribeRealtimeReviews();
       } else {
         openAuthOverlay("login");
+        const oauthErr = readOAuthError();
+        if (oauthErr) showAuthError("Chưa đăng nhập bằng Lark được: " + oauthErr);
       }
     });
     // Phiên đăng nhập tự gia hạn / hết hạn
