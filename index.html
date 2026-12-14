@@ -2674,6 +2674,13 @@ button {
             • 6 ô: <b>+10 điểm</b> (cộng vào điểm tuần bạn quay), <b>20k</b>, <b>30k</b>, <b>50k</b>, <b>60k</b>, <b>100k</b>. Tiền trúng do BTC chi.<br>
             • Quỹ 500k dùng chung 4 cơ sở — <b>quay sớm có lợi</b>; hết quỹ thì chỉ còn ô +10 điểm.
           </div>
+          <div class="rule-prize-box">
+            <b>🏢 Thi đua 4 cơ sở — công bằng dù số người khác nhau</b><br>
+            • Cơ sở xếp theo <b>chỉ số</b>, không theo tổng điểm: <b>70%</b> mức hoàn thành chỉ tiêu tuần (tính tối đa 150%) + <b>30%</b> tỷ lệ nhân sự có ít nhất 1 bài hợp lệ trong tuần.<br>
+            • Chỉ tiêu tuần = số nhân sự × 40 điểm: Hà Nội 11 người → 440 · HCM - Q.10 10 người → 400 · HCM - Q.BT 13 người → 520 · Đà Nẵng 4 người → 160. Tuần 1 có 6 ngày nên chỉ tiêu bằng 6/7.<br>
+            • Điểm cơ sở = tổng điểm tuần của nhân sự thuộc cơ sở đó (theo cơ sở bạn chọn khi tạo tài khoản). Xem ở tab <b>BXH → 4 Cơ sở</b>.<br>
+            • Ai cũng góp vào cả 2 phần — <b>mỗi người 1 bài hợp lệ đã giúp cơ sở tăng hạng!</b>
+          </div>
           <div style="font-size:11.8px;color:var(--ink-60);line-height:1.5">
             ⚡ <b>Năng lượng tập thể:</b> mỗi review hợp lệ nạp +1 năng lượng cho cả hệ thống (mục tiêu 150 bài/tuần).<br>
             🔥 <b>Chuỗi ngày săn & Nhiệm vụ hôm nay:</b> mỗi ngày nộp ít nhất 1 bài để chuỗi tăng dần; hoàn thành 3 nhiệm vụ nhỏ mỗi ngày.<br>
@@ -4904,27 +4911,54 @@ button {
     });
   });
 
-  function renderBranchRace() {
-    const filterEl = document.getElementById("lb-branch-filter");
-    filterEl.innerHTML = "";
-    const weekData = getWeekDataset(selectedWeek); // "Cả tháng" = cộng dồn 4 tuần
-    const wkName = selectedWeek === 0 ? "cả tháng" : `Tuần ${selectedWeek}`;
-    const branchStats = BRANCHES.map(b => {
-      const members = weekData.filter(x => x.branch === b);
-      const total = members.reduce((s, m) => s + m.score, 0);
+  // ===== THI ĐUA 4 CƠ SỞ: công bằng khi số nhân sự mỗi cơ sở khác nhau =====
+  // Số nhân sự theo danh sách BTC chốt ngày 14/12/2026 (KHÔNG theo số tài khoản đăng ký).
+  // Nhân sự thay đổi thì sửa số ở đây.
+  const BRANCH_HEADCOUNT = { "Hà Nội": 11, "Đà Nẵng": 4, "Q10": 10, "Bình Thạnh": 13 };
+  const BRANCH_TARGET_PER_HEAD = 40;   // điểm/người/tuần ≈ 2 review đạt chuẩn
+  const BRANCH_TARGET_CAP = 1.5;       // phần hoàn thành chỉ tiêu tính tối đa 150%
+  const WEEK_DAYS = { 1: 6, 2: 7, 3: 7, 4: 7 };
+
+  function getBranchTarget(branch, wk) {
+    const head = BRANCH_HEADCOUNT[branch] || 0;
+    const days = wk === 0 ? 27 : (WEEK_DAYS[wk] || 7);
+    return Math.round(head * BRANCH_TARGET_PER_HEAD * days / 7);
+  }
+
+  // Chỉ số = 70% × hoàn thành chỉ tiêu (tối đa 150%) + 30% × tỷ lệ nhân sự có ≥1 bài hợp lệ
+  function getBranchRaceStats(wk) {
+    const data = getWeekDataset(wk).filter(x => x.role !== "admin");
+    const reviewers = new Set();
+    state.history.forEach(h => {
+      if (h.status === "approved" && (wk === 0 || (h.weekNum || 1) === wk)) reviewers.add(String(h.hunterId));
+    });
+    return BRANCHES.map(b => {
+      const members = data.filter(x => x.branch === b);
+      const total = members.reduce((s, m) => s + (m.score || 0), 0);
       const gold = members.reduce((s, m) => s + (m.gold || 0), 0);
-      const avg = members.length ? Math.round(total / members.length) : 0;
+      const head = BRANCH_HEADCOUNT[b] || Math.max(1, members.length);
+      const activeRaw = members.filter(m => CLOUD_CONFIGURED ? reviewers.has(String(m.id)) : (m.score || 0) > 0).length;
+      const active = Math.min(activeRaw, head);
+      const target = Math.max(1, getBranchTarget(b, wk));
+      const pct = total / target;
+      const part = active / head;
+      const index = Math.round((0.7 * Math.min(pct, BRANCH_TARGET_CAP) + 0.3 * part) * 100);
       return {
         branch: b,
         initials: b === "Hà Nội" ? "HN" : b === "Đà Nẵng" ? "ĐN" : b === "Q10" ? "Q10" : "BT",
-        total,
-        count: members.length,
-        avg,
-        gold,
-        energy: getBranchEnergy(b),
+        total, gold, head, active, target, pct, part, index,
         isMine: b === state.user.branch
       };
-    }).sort((a, b) => b.total - a.total);
+    }).sort((a, b) => (b.index - a.index) || (b.pct - a.pct) || (b.gold - a.gold));
+  }
+
+  function renderBranchRace() {
+    const filterEl = document.getElementById("lb-branch-filter");
+    filterEl.innerHTML = "";
+    const wkName = selectedWeek === 0 ? "cả tháng" : `Tuần ${selectedWeek}`;
+    const prizeBanner = document.getElementById("lb-week-prize-banner");
+    if (prizeBanner) prizeBanner.textContent = `🏢 Thi đua 4 cơ sở · ${wkName} · xếp theo chỉ số công bằng, không theo tổng điểm`;
+    const branchStats = getBranchRaceStats(selectedWeek);
 
     const [b1, b2, b3] = branchStats;
     const podiumEl = document.getElementById("lb-podium");
@@ -4938,10 +4972,10 @@ button {
         <div class="podium-col">
           ${av}
           <div class="podium-name">${bLabel(item.branch)}${item.isMine ? " ★" : ""}</div>
-          <div class="podium-branch">${item.count} thợ săn</div>
+          <div class="podium-branch">${item.active}/${item.head} người tham gia</div>
           <div class="podium-block ${cls}">
             <b style="font-size:${isFirst ? 22 : 17}px;line-height:1">${rank}</b>
-            <span style="font-size:11.5px;font-weight:700;margin-top:2px;color:${isFirst ? "var(--ink)" : "var(--g1)"}" class="tabular">${item.total} điểm</span>
+            <span style="font-size:11.5px;font-weight:700;margin-top:2px;color:${isFirst ? "var(--ink)" : "var(--g1)"}" class="tabular">Chỉ số ${item.index}</span>
           </div>
         </div>
       `;
@@ -4951,18 +4985,25 @@ button {
     const myRankIdx = branchStats.findIndex(x => x.isMine);
     const lbCard = document.getElementById("lb-mascot-card");
     const lbText = document.getElementById("lb-mascot-text");
-    if (myRankIdx === 0) {
+    const me = branchStats[myRankIdx];
+    const tip = me && me.active < me.head
+      ? `Còn ${me.head - me.active} đồng đội chưa có bài hợp lệ — rủ cả nhóm cùng nộp để tăng chỉ số!`
+      : "Cả cơ sở đều đã tham gia, giữ phong độ nào!";
+    if (branchStats[0].index === 0) {
+      setMascot("lb-mascot-img", "cheer");
+      lbCard.className = "mascot-coach-card mood-cheer";
+      lbText.textContent = `${wkName.charAt(0).toUpperCase() + wkName.slice(1)} chưa cơ sở nào có bài hợp lệ — ${bLabel(state.user.branch)} mở màn nào!`;
+    } else if (myRankIdx === 0) {
       setMascot("lb-mascot-img", "celebrate");
       lbCard.className = "mascot-coach-card mood-celebrate";
-      lbText.textContent = `${bLabel(state.user.branch)} đang dẫn đầu cuộc đua 4 Cơ sở ${wkName}! 🏆`;
+      lbText.textContent = `${bLabel(state.user.branch)} đang dẫn đầu thi đua 4 cơ sở ${wkName}! 🏆 ${tip}`;
     } else if (myRankIdx > 0) {
-      const gap = branchStats[0].total - branchStats[myRankIdx].total;
+      const gap = branchStats[0].index - me.index;
       setMascot("lb-mascot-img", "run");
       lbCard.className = "mascot-coach-card mood-cheer";
-      lbText.textContent = `${bLabel(state.user.branch)} đang hạng #${myRankIdx + 1} ${wkName} · chỉ cách ${bLabel(branchStats[0].branch)} ${gap} điểm! Cả cơ sở tăng tốc nào!`;
+      lbText.textContent = `${bLabel(state.user.branch)} đang hạng #${myRankIdx + 1} ${wkName}, kém ${bLabel(branchStats[0].branch)} ${gap} điểm chỉ số. ${tip}`;
     }
 
-    const maxScore = Math.max(1, branchStats[0].total);
     document.getElementById("lb-list").innerHTML = branchStats.map((b, i) => `
       <div class="card branch-race-card ${b.isMine ? "is-my-branch" : ""}">
         <div class="row-between">
@@ -4970,16 +5011,24 @@ button {
             <b style="font-size:15px;width:20px;color:var(--ink-60)">#${i + 1}</b>
             <div>
               <b style="font-size:14.5px">${bLabel(b.branch)}${b.isMine ? " · Cơ sở của bạn" : ""}</b>
-              <div style="font-size:11.5px;color:var(--ink-60)">${b.count} thợ săn · TB ${b.avg} điểm/người · 🥇 ${b.gold}</div>
+              <div style="font-size:11.5px;color:var(--ink-60)">👥 ${b.active}/${b.head} người có bài hợp lệ · 🥇 ${b.gold} Review vàng</div>
+              <div style="font-size:11.5px;color:var(--ink-60)" class="tabular">🎯 ${b.total}/${b.target} điểm chỉ tiêu (${Math.round(b.pct * 100)}%)</div>
             </div>
           </div>
-          <b style="color:var(--leaf);font-size:15px" class="tabular">${b.total} điểm</b>
+          <div style="text-align:right">
+            <b style="color:var(--leaf);font-size:17px;display:block;line-height:1.1" class="tabular">${b.index}</b>
+            <span style="font-size:10.5px;color:var(--ink-60)">chỉ số</span>
+          </div>
         </div>
         <div class="branch-race-bar">
-          <div class="branch-race-fill" style="width:${Math.round((b.total / maxScore) * 100)}%"></div>
+          <div class="branch-race-fill" style="width:${Math.round(Math.min(b.pct, 1) * 100)}%"></div>
         </div>
       </div>
-    `).join("");
+    `).join("") + `
+      <div style="font-size:11.5px;color:var(--ink-60);line-height:1.5;padding:4px 6px 0">
+        <b>Cách tính:</b> Chỉ số = 70% × mức hoàn thành chỉ tiêu (tính tối đa 150%) + 30% × tỷ lệ nhân sự có ít nhất 1 bài hợp lệ.
+        Chỉ tiêu = số nhân sự × ${BRANCH_TARGET_PER_HEAD} điểm/tuần${selectedWeek === 1 ? " (Tuần 1 có 6 ngày nên tính 6/7)" : ""}. Thanh xanh = % chỉ tiêu đã đạt.
+      </div>`;
   }
 
   const WEEK_META = {
