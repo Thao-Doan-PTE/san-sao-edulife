@@ -3562,13 +3562,18 @@ button {
     { key: "Bình Thạnh", branch: "Bình Thạnh", label: "Q.BT\u00a0- Team\u00a0Phượng", initials: "BT", head: 13 }
   ];
   function teamByKey(k) { return TEAMS.find(t => t.key === k) || null; }
+  // Ban tổ chức: không thuộc đội nào và không lên Bảng vinh danh. Chỉ admin gắn được (nút "Đổi đội"), người được gắn không nhất thiết là admin.
+  // Admin có chọn đội (vừa duyệt bài vừa đi săn sao) thì vẫn tính điểm cho đội như mọi người.
+  const BTC_UNIT = "BTC";
+  const inContest = p => p.unit !== BTC_UNIT;
   // Đổi giá trị lưu ở profiles.branch thành { branch, unit }. Tài khoản cũ chỉ ghi "Q10" => unit rỗng, app sẽ hỏi team.
   function parseUnit(raw) {
     const t = teamByKey(raw);
     if (t) return { branch: t.branch, unit: t.key };
+    if (raw === BTC_UNIT) return { branch: "", unit: BTC_UNIT };
     return { branch: BRANCHES.includes(raw) ? raw : "Hà Nội", unit: "" };
   }
-  function tLabel(k) { const t = teamByKey(k); return t ? t.label : bLabel(k); }
+  function tLabel(k) { const t = teamByKey(k); return t ? t.label : (k === BTC_UNIT ? "Ban tổ chức" : bLabel(k)); }
   // Tên đội của một người (nhận state.user hoặc một dòng bảng xếp hạng)
   function unitLabel(p) {
     if (p && p.unit) return tLabel(p.unit);
@@ -3805,7 +3810,7 @@ button {
     return getMonthlyTotalScore(hunterId) >= SUPER_HUNTER_POINTS;
   }
   function amSuperHunter() {
-    return state.user.role !== "admin" && isSuperHunter(getMeRow(getCurrentCampaignWeek()).id);
+    return inContest(state.user) && isSuperHunter(getMeRow(getCurrentCampaignWeek()).id);
   }
 
   const BADGES = [
@@ -3826,7 +3831,7 @@ button {
       const r = (state.weeks[w] || []).find(x => x.isMe);
       if (r) maxWeek = Math.max(maxWeek, r.score || 0);
     }
-    const curSorted = getWeekSorted(getCurrentCampaignWeek());
+    const curSorted = getWeekSorted(getCurrentCampaignWeek()).filter(inContest);
     const top1Now = !!(curSorted[0] && curSorted[0].isMe && curSorted[0].score > 0);
     return {
       submitted: mine.filter(x => x.status !== "rejected").length,
@@ -3952,7 +3957,7 @@ button {
     if (!uid || !fxDataReady) return;
     const st = fxGetStore(uid);
     const curWk = getCurrentCampaignWeek();
-    const sorted = getWeekSorted(curWk);
+    const sorted = getWeekSorted(curWk).filter(inContest);
     const myIdx = sorted.findIndex(x => x.isMe);
     const myRow = myIdx >= 0 ? sorted[myIdx] : null;
     const rank = myRow && myRow.score > 0 ? myIdx + 1 : 0;
@@ -4351,18 +4356,21 @@ button {
       const lead = getBranchRaceStats(curWk)[0];
       flagEl.textContent = lead && lead.index > 0 ? `🚩 Đang giữ: ${lead.label}` : "Chưa ai giữ cờ";
     }
-    const allSorted = getWeekSorted(curWk);
+    const isBtc = state.user.unit === BTC_UNIT;
+    const scope = isBtc ? "all" : homeScope; // Ban tổ chức không có đội: chỉ xem toàn hệ thống
+    const allSorted = getWeekSorted(curWk).filter(inContest);
     const myBranch = state.user.branch || "Hà Nội";
     const myTeam = unitLabel(state.user);
-    const scopeList = homeScope === "branch" ? allSorted.filter(x => x.unit ? x.unit === state.user.unit : x.isMe) : allSorted;
+    const scopeList = scope === "branch" ? allSorted.filter(x => x.unit ? x.unit === state.user.unit : x.isMe) : allSorted;
     const meIdx = scopeList.findIndex(x => x.isMe);
     const me = meIdx >= 0 ? scopeList[meIdx] : getMeRow(curWk);
     const top1 = scopeList[0] || me;
 
     const btnScopeBranch = document.getElementById("btn-scope-branch");
     if (btnScopeBranch) btnScopeBranch.textContent = `📍 ${myTeam}`;
+    document.getElementById("home-scope-toggle").style.display = isBtc ? "none" : "";
     document.querySelectorAll("#home-scope-toggle .scope-btn").forEach(b => {
-      b.classList.toggle("on", b.dataset.homeScope === homeScope);
+      b.classList.toggle("on", b.dataset.homeScope === scope);
     });
 
     document.getElementById("home-user-name").textContent = state.user.name;
@@ -4376,9 +4384,11 @@ button {
     const wheelPill = document.getElementById("btn-open-wheel");
     if (wheelPill) wheelPill.classList.toggle("has-spin", calcTickets > 0);
 
-    const scopeSuffix = homeScope === "branch" ? ` tại ${myTeam}` : " toàn hệ thống";
+    const scopeSuffix = scope === "branch" ? ` tại ${myTeam}` : " toàn hệ thống";
     const rankNote = document.getElementById("home-rank-note");
-    if (me.score === 0) {
+    if (isBtc) {
+      rankNote.innerHTML = `<b>Ban tổ chức</b>, không tính vào đội nào`;
+    } else if (me.score === 0) {
       rankNote.innerHTML = `Nộp review đầu tiên để ghi tên lên Bảng vinh danh <b>${myTeam}</b> nhé!`;
     } else if (meIdx === 0) {
       const lead = scopeList[1] ? me.score - scopeList[1].score : 0;
@@ -4395,7 +4405,10 @@ button {
 
     // Dynamic Home Mascot mood & bubble (never show sad face to a brand-new 0-point player!)
     const homeBubble = document.getElementById("home-mascot-bubble");
-    if (me.score === 0) {
+    if (isBtc) {
+      setHomeMood("cheer");
+      homeBubble.textContent = "Cùng cổ vũ cả 5 đội nhé! ⭐";
+    } else if (me.score === 0) {
       setHomeMood("happy");
       homeBubble.textContent = "Sẵn sàng săn ngôi sao đầu tiên chưa nào! ⭐";
     } else if (me.score < 100) {
@@ -4403,10 +4416,10 @@ button {
       homeBubble.textContent = `Cố lên! Còn ${100 - me.score} điểm nữa là chạm mốc 100 điểm tuần 💯, góp lớn cho đội!`;
     } else if (meIdx === 0) {
       setHomeMood("celebrate");
-      homeBubble.textContent = homeScope === "branch" ? `Trùm ${myTeam} rồi đó! 🏆` : "Đỉnh quá! Đang giữ Top 1 toàn hệ thống! 🏆";
+      homeBubble.textContent = scope === "branch" ? `Trùm ${myTeam} rồi đó! 🏆` : "Đỉnh quá! Đang giữ Top 1 toàn hệ thống! 🏆";
     } else if ((top1.score - me.score) <= 25) {
       setHomeMood("cheer");
-      homeBubble.textContent = homeScope === "branch" ? `Cố lên! 1 bài nữa là Top 1 ${myTeam}!` : "Cố lên! 1 bài nữa là Top 1 toàn hệ thống!";
+      homeBubble.textContent = scope === "branch" ? `Cố lên! 1 bài nữa là Top 1 ${myTeam}!` : "Cố lên! 1 bài nữa là Top 1 toàn hệ thống!";
     } else {
       setHomeMood("happy");
       homeBubble.textContent = `Hôm nay săn thêm sao cho ${myTeam} nhé!`;
@@ -4414,15 +4427,15 @@ button {
 
     // Energy bar: per-branch daily cap (max 15/day/branch) vs whole system weekly (150)
     const bMax = getDailyCap();
-    const curE = homeScope === "branch" ? getBranchEnergy(myBranch) : getWeeklyEnergy();
-    const maxE = homeScope === "branch" ? bMax : state.energyMax;
+    const curE = scope === "branch" ? getBranchEnergy(myBranch) : getWeeklyEnergy();
+    const maxE = scope === "branch" ? bMax : state.energyMax;
     const pct = Math.min(100, (curE / maxE) * 100);
-    document.getElementById("energy-title").textContent = homeScope === "branch"
+    document.getElementById("energy-title").textContent = scope === "branch"
       ? `📅 Suất nộp hôm nay · ${bLabel(myBranch)}`
       : `⚡ Năng lượng tập thể · Tuần ${getCurrentCampaignWeek()}`;
-    document.getElementById("energy-count").textContent = `${curE}/${homeScope === "branch" ? bMax : maxE} bài`;
+    document.getElementById("energy-count").textContent = `${curE}/${scope === "branch" ? bMax : maxE} bài`;
     document.getElementById("energy-fill").style.width = pct.toFixed(1) + "%";
-    if (homeScope === "branch") {
+    if (scope === "branch") {
       document.getElementById("m-75").classList.toggle("unlocked", curE > 0);
       document.getElementById("m-150").classList.toggle("unlocked", curE >= bMax);
       document.getElementById("m-75").textContent = `Bài thứ ${bMax + 1} trở đi: 0 điểm`;
@@ -5198,7 +5211,7 @@ button {
 
   // Chỉ số = 70% × hoàn thành chỉ tiêu (tối đa 150%) + 30% × tỷ lệ nhân sự có ≥1 bài hợp lệ
   function getBranchRaceStats(wk) {
-    const data = getWeekDataset(wk).filter(x => x.role !== "admin");
+    const data = getWeekDataset(wk);
     // Điểm +10 từ vòng quay là may rủi => không tính vào thi đua đội
     const spinPtsBy = {};
     getWheelSpins().forEach(sp => {
@@ -5357,7 +5370,7 @@ button {
     });
 
     const wkName = selectedWeek === 0 ? "cả tháng" : `Tuần ${selectedWeek}`;
-    let list = getWeekDataset(selectedWeek);
+    let list = getWeekDataset(selectedWeek).filter(inContest);
     if (selectedLbBranch !== "Tất cả") {
       list = list.filter(x => x.unit === selectedLbBranch);
     }
@@ -5365,11 +5378,11 @@ button {
     // 🔥 Người giữ lửa: người nhiều điểm nhất của từng đội (chỉ vinh danh, không kèm tiền)
     const fireKeepers = {};
     getWeekDataset(selectedWeek).forEach(p => {
-      if (p.role === "admin" || !p.unit || !((p.score || 0) > 0) || fireKeepers[p.unit]) return;
+      if (!teamByKey(p.unit) || !((p.score || 0) > 0) || fireKeepers[p.unit]) return;
       fireKeepers[p.unit] = p;
     });
     const isKeeper = p => Boolean(p && fireKeepers[p.unit] && fireKeepers[p.unit].id === p.id);
-    const superMark = p => (p && p.role !== "admin" && isSuperHunter(p.id) ? "🌟 " : "");
+    const superMark = p => (p && inContest(p) && isSuperHunter(p.id) ? "🌟 " : "");
     const keeperCard = selectedLbBranch !== "Tất cả" ? "" : `
       <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#FFF7E0;box-shadow:none;border:1px solid rgba(255,159,28,0.35)">
         <b style="font-size:13.5px;color:#9A5200">🔥 Người giữ lửa · ${wkName}</b>
@@ -5408,7 +5421,7 @@ button {
     podiumEl.innerHTML = podiumSlot(top2, 2, "second") + podiumSlot(top1, 1, "first") + podiumSlot(top3, 3, "third");
 
     // Leaderboard Mascot Coach Card
-    const weekFull = getWeekDataset(selectedWeek);
+    const weekFull = getWeekDataset(selectedWeek).filter(inContest);
     const meLbIdx = weekFull.findIndex(x => x.isMe);
     const meLb = weekFull[meLbIdx];
     const lbCard = document.getElementById("lb-mascot-card");
@@ -5432,6 +5445,10 @@ button {
         lbCard.className = "mascot-coach-card mood-cheer";
         lbText.textContent = `Cố lên ${state.user.name}! Hạng #${meLbIdx + 1} ${wkName} · chỉ còn ${diff} điểm là bắt kịp Top 1!`;
       }
+    } else {
+      setMascot("lb-mascot-img", "cheer");
+      lbCard.className = "mascot-coach-card mood-cheer";
+      lbText.textContent = "Cùng cổ vũ các thợ săn sao nhé!";
     }
 
     const listEl = document.getElementById("lb-list");
@@ -5666,11 +5683,11 @@ button {
     const me = getMeRow(profWk);
     document.getElementById("prof-user-name").textContent = state.user.name;
     document.getElementById("prof-user-av").textContent = getInitials(state.user.name);
-    document.getElementById("prof-user-sub").textContent = `${state.user.role === "admin" ? "Admin BTC" : (amSuperHunter() ? "🌟 Siêu săn sao" : "Thợ săn sao")} · ${unitLabel(state.user)}`;
+    document.getElementById("prof-user-sub").textContent = !inContest(state.user) ? (state.user.role === "admin" ? "Admin · Ban tổ chức" : "Ban tổ chức") : `${state.user.role === "admin" ? "Admin BTC" : (amSuperHunter() ? "🌟 Siêu săn sao" : "Thợ săn sao")} · ${unitLabel(state.user)}`;
     const titleNext = document.getElementById("prof-title-next");
     if (titleNext) {
       const needPts = SUPER_HUNTER_POINTS - getMonthlyTotalScore(me.id);
-      const showNext = state.user.role !== "admin" && needPts > 0;
+      const showNext = inContest(state.user) && needPts > 0;
       titleNext.style.display = showNext ? "block" : "none";
       titleNext.textContent = showNext ? `Còn ${needPts} điểm → Siêu săn sao` : "";
     }
@@ -5695,7 +5712,7 @@ button {
     document.getElementById("prof-count").textContent = `${myHistProf.length} bài`;
     document.getElementById("profile-history-list").innerHTML = myHistProf.map(renderActivityCard).join("");
     renderBadges();
-    const sortedCur = getWeekSorted(profWk);
+    const sortedCur = getWeekSorted(profWk).filter(inContest);
     const isTop1 = sortedCur[0] && sortedCur[0].isMe && sortedCur[0].score > 0;
     const pCard = document.getElementById("prof-mascot-card");
     const pText = document.getElementById("prof-mascot-text");
@@ -6508,7 +6525,7 @@ button {
             <b>#${idx + 1} ${esc(p.name)}</b> ${isLocked ? `<span class="status-badge rejected" style="font-size:10px;padding:2px 6px">🔒 Khóa</span>` : ""}
             <div style="font-size:11px;color:var(--ink-60)">${esc(unitLabel(p))} · ${p.score >= 100 ? `Đủ mốc 100 điểm Tuần ${repWk}` : `Chưa đủ 100 điểm Tuần ${repWk}`}${(p.violations || 0) > 0 ? ` · ${p.violations} vi phạm` : ""}</div>
             ${isLocked ? `<button type="button" class="chip" data-unlock-user="${esc(p.id)}" style="margin-top:4px;font-size:11px;padding:3px 9px">🔓 Mở khóa TK</button>` : ""}
-            ${isCloudMode && p.role !== "admin" ? `<button type="button" class="chip" data-move-user="${esc(p.id)}" style="margin-top:4px;font-size:11px;padding:3px 9px">Đổi đội</button>` : ""}
+            ${isCloudMode ? `<button type="button" class="chip" data-move-user="${esc(p.id)}" style="margin-top:4px;font-size:11px;padding:3px 9px">Đổi đội</button>` : ""}
           </div>
           <div style="text-align:right;flex-shrink:0">
             <b style="color:var(--leaf)" class="tabular">${p.score} / ${monthTotal} điểm</b>
@@ -6525,7 +6542,7 @@ button {
         openModal(`
           <div style="display:flex;flex-direction:column;gap:12px">
             <div style="font-size:17px;font-weight:900">Đổi đội cho ${esc(p.name)}</div>
-            <div class="np-grid">${TEAMS.map(t => `<button type="button" class="np-branch ${t.key === cur ? "on" : ""}" data-to="${esc(t.key)}">${esc(t.label)}</button>`).join("")}</div>
+            <div class="np-grid">${TEAMS.map(t => `<button type="button" class="np-branch ${t.key === cur ? "on" : ""}" data-to="${esc(t.key)}">${esc(t.label)}</button>`).join("")}<button type="button" class="np-branch ${cur === BTC_UNIT ? "on" : ""}" data-to="${BTC_UNIT}">Ban tổ chức</button></div>
           </div>`);
         modalContent.querySelectorAll("[data-to]").forEach(b => b.addEventListener("click", async () => {
           const { data, error } = await sb.from("profiles").update({ branch: b.dataset.to }).eq("id", p.id).select("branch").maybeSingle();
@@ -6683,7 +6700,7 @@ button {
   });
 
   // Hỏi tên + đội (cơ sở + team) một lần cho mỗi tài khoản
-  function askTeam(defaultName) {
+  function askTeam(defaultName, isAdmin) {
     return new Promise(resolve => {
       closeAuthOverlay(); // màn đăng nhập nằm trên popup, không đóng thì người vừa đăng nhập không thấy popup
       openModal(`
@@ -6694,7 +6711,7 @@ button {
             <input id="np-name" class="field-input" type="text" autocomplete="name" value="${esc(defaultName)}">
           </div>
           <div class="label-caps">Cơ sở và team</div>
-          <div class="np-grid" id="np-teams" style="grid-template-columns:1fr">${TEAMS.map(t => `<button type="button" class="np-branch" data-u="${esc(t.key)}">${esc(t.label)}</button>`).join("")}</div>
+          <div class="np-grid" id="np-teams" style="grid-template-columns:1fr">${TEAMS.map(t => `<button type="button" class="np-branch" data-u="${esc(t.key)}">${esc(t.label)}</button>`).join("")}${isAdmin ? `<button type="button" class="np-branch" data-u="${BTC_UNIT}">Ban tổ chức (không tính vào đội)</button>` : ""}</div>
           <div style="font-size:12.5px;color:var(--ink-60);line-height:1.45">Chỉ chọn <b>một lần</b>, điểm của bạn góp cho đội này. Chọn sai thì báo admin để đổi.</div>
           <div class="auth-error" id="np-error"></div>
           <button type="button" class="btn-primary" id="np-ok">Bắt đầu săn sao</button>
@@ -6846,7 +6863,9 @@ button {
     const savedUnit = pickedUnits[uid] || (myProf ? myProf.branch : metaBranch) || "";
     // Ai cũng tự chọn đội 1 lần (kể cả tài khoản cũ, vì form đăng ký trước đây để sẵn "Hà Nội").
     // Dấu "đã chọn" nằm ở tài khoản (user_metadata.team_ok) và trên máy (localStorage).
-    let teamOk = Boolean(pickedUnits[uid] || md.team_ok);
+    const amAdmin = isAdminEmail || Boolean(myProf && myProf.role === "admin");
+    const validUnit = k => Boolean(teamByKey(k)) || k === BTC_UNIT;
+    let teamOk = Boolean(pickedUnits[uid] || md.team_ok || savedUnit === BTC_UNIT); // đã gắn vào Ban tổ chức thì không hỏi
     try { teamOk = teamOk || localStorage.getItem("sansao_team_ok_" + uid) === "1"; } catch (e) {}
     const pickedElsewhere = async () => {
       try { const { data: fresh } = await sb.auth.getUser(); return Boolean(fresh && fresh.user && fresh.user.user_metadata && fresh.user.user_metadata.team_ok); } catch (e) { return false; }
@@ -6855,15 +6874,15 @@ button {
       teamOk = await pickedElsewhere(); // đã chọn trên máy khác mà phiên ở máy này chưa cập nhật
       if (!currentSession || currentSession.user.id !== uid) return;
     }
-    const needPick = !teamOk || !teamByKey(savedUnit);
+    const needPick = !teamOk || !validUnit(savedUnit);
     if (needPick && !profRes.error) {
-      const picked = await askTeam((myProf && myProf.full_name) || metaName);
+      const picked = await askTeam((myProf && myProf.full_name) || metaName, amAdmin);
       if (!currentSession || currentSession.user.id !== uid) return;
       // Mỗi người chỉ chọn 1 lần: popup còn mở ở đây nhưng đã chọn xong ở máy khác thì giữ đội cũ
       let keepUnit = "";
       if (await pickedElsewhere()) {
         const { data: cur } = await sb.from("profiles").select("branch, full_name").eq("id", uid).maybeSingle();
-        if (cur && teamByKey(cur.branch)) { keepUnit = cur.branch; picked.unit = cur.branch; picked.name = cur.full_name || picked.name; }
+        if (cur && validUnit(cur.branch)) { keepUnit = cur.branch; picked.unit = cur.branch; picked.name = cur.full_name || picked.name; }
       }
       metaName = picked.name;
       metaBranch = picked.unit;
@@ -6885,7 +6904,7 @@ button {
       if (saved) { try { localStorage.setItem("sansao_team_ok_" + uid, "1"); } catch (e) {} }
       try { await sb.auth.updateUser({ data: { full_name: metaName, branch: metaBranch, team_ok: saved } }); } catch (e) {}
     }
-    if (myProf && pickedUnits[uid] && !teamByKey(myProf.branch)) myProf.branch = pickedUnits[uid]; // máy chủ chưa lưu được: giữ đội vừa chọn trong phiên này
+    if (myProf && pickedUnits[uid] && !validUnit(myProf.branch)) myProf.branch = pickedUnits[uid]; // máy chủ chưa lưu được: giữ đội vừa chọn trong phiên này
     if (!metaBranch) metaBranch = savedUnit || "Hà Nội";
     if (!myProf && !profRes.error) {
       const { data: inserted, error: insErr } = await sb.from("profiles").upsert({
@@ -6921,8 +6940,8 @@ button {
     state.goldUsed = (myProf && myProf.gold_used) || 0;
     // Chỉ đặt cơ sở mặc định ở lần đồng bộ đầu (không giật lại lựa chọn khi đang nộp bài / đang lọc BXH)
     if (firstSyncForUser) {
-      form.branch = state.user.branch;
-      selectedLbBranch = state.user.unit || "Tất cả";
+      form.branch = state.user.branch || "Hà Nội";
+      selectedLbBranch = teamByKey(state.user.unit) ? state.user.unit : "Tất cả";
       lastSyncedUid = uid;
     }
 
