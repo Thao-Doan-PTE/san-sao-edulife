@@ -2375,29 +2375,18 @@ button {
           <span id="home-flag-holder" style="font-size:11.5px;font-weight:800;color:#9A5200;background:#FFF7E0;padding:3px 9px;border-radius:999px;white-space:nowrap">Chưa ai giữ cờ</span>
         </div>
         <div style="display:flex;flex-direction:column;gap:5px;font-size:12px">
-          <div class="row-between" style="padding:6px 9px;border-radius:10px;background:var(--mint-light)">
-            <span><b>Tuần 1</b> (15/12–20/12) · Khởi động</span>
-            <b style="color:var(--leaf)">🥇 500k</b>
+          <div class="row-between" style="padding:7px 9px;border-radius:10px;background:#FFF7E0;border:1px solid rgba(255,159,28,0.38);gap:8px">
+            <span><b>Đội Nhất mỗi tuần</b></span>
+            <b style="color:#9A5200;white-space:nowrap">🥇 50k × số người</b>
           </div>
-          <div class="row-between" style="padding:6px 9px;border-radius:10px;background:var(--mint-light)">
-            <span><b>Tuần 2</b> (21/12–27/12) · Tăng tốc</span>
-            <b style="color:var(--leaf)">🥇 500k</b>
-          </div>
-          <div class="row-between" style="padding:6px 9px;border-radius:10px;background:var(--mint-light)">
-            <span><b>Tuần 3</b> (28/12–03/01) · Bứt phá</span>
-            <b style="color:var(--leaf)">🥇 600k</b>
-          </div>
-          <div class="row-between" style="padding:6px 9px;border-radius:10px;background:#FFF7E0;border:1px solid rgba(255,159,28,0.38)">
-            <span><b>Tuần 4</b> (04/01–10/01) · Chung kết</span>
-            <b style="color:#9A5200">🥇 800k</b>
-          </div>
+          <div class="js-team-prizes" data-row="padding:6px 9px;border-radius:10px;background:var(--mint-light)" style="display:flex;flex-direction:column;gap:5px"></div>
           <div class="row-between" style="padding:7px 9px;border-radius:10px;background:#0A6B3A;color:#fff;gap:8px">
             <span><b>Chung cuộc</b> · Tổng 4 tuần</span>
             <b style="color:#FFC83D;white-space:nowrap">🏅 Vinh danh tập thể</b>
           </div>
         </div>
         <div style="font-size:11.5px;color:var(--ink-60);line-height:1.45">
-          Đội Nhất mỗi tuần <b>giữ Cờ thi đua</b> và nhận <b>quỹ chăm sóc đội</b> (số bên phải), cả đội cùng quyết: liên hoan hoặc sắm đồ chung. Xếp theo chỉ số: 70% chỉ tiêu + 30% số người tham gia.
+          Đội Nhất mỗi tuần <b>giữ Cờ thi đua</b> và nhận <b>quỹ chăm sóc đội</b>, cả đội cùng quyết: liên hoan hoặc sắm đồ chung. Xếp theo chỉ số: 70% chỉ tiêu + 30% số người tham gia.
         </div>
       </div>
 
@@ -2777,7 +2766,7 @@ button {
           <div style="display:flex;flex-direction:column;gap:6px;font-size:12.5px">
             <div class="row-between" style="padding:8px 10px;border-radius:11px;background:var(--mint);gap:8px">
               <span>🚩 <b>Cờ thi đua + quỹ chăm sóc đội</b><br><span style="font-size:11.5px;color:var(--ink-60)">Cho đội Nhất từng tuần</span></span>
-              <b class="tabular" style="white-space:nowrap;text-align:right"><span style="display:block;font-size:11px;font-weight:700;color:var(--ink-60);line-height:1.2">Cộng 4 tuần</span>2.400.000đ</b>
+              <b class="tabular" style="white-space:nowrap;text-align:right"><span style="display:block;font-size:11px;font-weight:700;color:var(--ink-60);line-height:1.2">Mỗi tuần</span>50k × số người</b>
             </div>
             <div class="row-between" style="padding:8px 10px;border-radius:11px;background:#FFF7E0;gap:8px">
               <span>🧋 <b>Ly cảm ơn</b><br><span style="font-size:11.5px;color:var(--ink-60)">BTC mời 1 ly trà sữa/cafe (50k) mỗi Review vàng · <span class="js-gold-max">5</span> suất/tuần</span></span>
@@ -2795,17 +2784,14 @@ button {
               <span>🔥 <b>Người giữ lửa</b><br><span style="font-size:11.5px;color:var(--ink-60)">Người góp nhiều điểm nhất của mỗi đội, mỗi tuần</span></span>
               <b style="white-space:nowrap">Vinh danh</b>
             </div>
-            <div style="font-size:11.5px;color:var(--ink-60);text-align:right;padding:0 4px">Tổng ngân sách ghi nhận: <b class="tabular">3.900.000đ</b></div>
+            <div style="font-size:11.5px;color:var(--ink-60);text-align:right;padding:0 4px">Tổng ngân sách ghi nhận: tối đa <b class="tabular js-budget-max">4.100.000đ</b></div>
           </div>
           <div style="font-size:12.5px;line-height:1.45">👉 <b>Mỗi bài 5 sao là một phần sao của cơ sở: cộng điểm cho bạn, cho cả nhà, và đưa bạn gần lượt quay tiếp theo.</b></div>
           <div class="rule-prize-box">
             <b>🚩 Cờ + quỹ cho đội Nhất từng tuần</b>
-            <div style="display:flex;flex-direction:column;gap:5px;margin:7px 0;font-size:12px">
-              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>Tuần 1</b> · 15–20/12</span><b style="color:var(--leaf)">🥇 500k</b></div>
-              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>Tuần 2</b> · 21–27/12</span><b style="color:var(--leaf)">🥇 500k</b></div>
-              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#fff"><span><b>Tuần 3</b> · 28/12–03/01</span><b style="color:var(--leaf)">🥇 600k</b></div>
-              <div class="row-between" style="padding:5px 8px;border-radius:9px;background:#FFF7E0;border:1px solid rgba(255,159,28,0.35)"><span><b>Tuần 4</b> · 04–10/01</span><b style="color:#9A5200">🥇 800k</b></div>
-            </div>
+            <div style="margin-top:5px">Quỹ = <b>50.000đ × số người trong đội</b>, 4 tuần như nhau. Đội đông hay ít thì mỗi người cũng là 50.000đ.</div>
+            <div class="js-team-prizes" data-row="padding:5px 8px;border-radius:9px;background:#fff" data-calc="1" style="display:flex;flex-direction:column;gap:5px;margin:7px 0;font-size:12px"></div>
+            • Tuần 1: 15–20/12 · Tuần 2: 21–27/12 · Tuần 3: 28/12–03/01 · Tuần 4: 04–10/01.<br>
             • Đội dẫn đầu hiện <b>🚩</b> trên app; chốt tuần, đội Nhất <b>giữ Cờ thi đua</b> của tuần.<br>
             • Quỹ giao trưởng nhóm, <b>cả đội cùng quyết</b>: liên hoan hoặc sắm đồ chung.<br>
             • Mỗi tuần tính lại từ đầu. Chốt <b>23:59 Chủ nhật</b>, chi sau 7 ngày kiểm tra.<br>
@@ -5153,7 +5139,15 @@ button {
   const BRANCH_TARGET_PER_HEAD = 40;   // điểm/người/tuần ≈ 2 review đạt chuẩn
   const BRANCH_TARGET_CAP = 1.5;       // phần hoàn thành chỉ tiêu tính tối đa 150%
   const WEEK_DAYS = { 1: 6, 2: 7, 3: 7, 4: 7 };
-  const BRANCH_PRIZES_K = { 1: 500, 2: 500, 3: 600, 4: 800 }; // mỗi tuần 1 giải cho đội Nhất (nghìn đồng)
+  // Giải đội Nhất mỗi tuần = 50k × số nhân sự của đội (head trong TEAMS), 4 tuần như nhau
+  const TEAM_PRIZE_PER_HEAD_K = 50;
+  const teamPrizeK = t => t.head * TEAM_PRIZE_PER_HEAD_K;
+  const teamsByHead = TEAMS.slice().sort((a, b) => b.head - a.head);
+  document.querySelectorAll(".js-team-prizes").forEach(el => {
+    el.innerHTML = teamsByHead.map(t => `<div class="row-between" style="${el.dataset.row};gap:8px"><span><b>${esc(t.label)}</b>${el.dataset.calc ? "" : ` · ${t.head} người`}</span><b class="tabular" style="color:var(--leaf);white-space:nowrap">${el.dataset.calc ? `50k × ${t.head} = ` : ""}${teamPrizeK(t)}k</b></div>`).join("");
+  });
+  // Tối đa = đội đông nhất thắng cả 4 tuần + ly cảm ơn 1 triệu + vòng lộc 500k
+  document.querySelectorAll(".js-budget-max").forEach(el => { el.textContent = ((teamPrizeK(teamsByHead[0]) * 4 + 1500) * 1000).toLocaleString("vi-VN") + "đ"; });
 
   function getTeamTarget(team, wk) {
     const head = team.head;
@@ -5201,9 +5195,8 @@ button {
     filterEl.innerHTML = "";
     const wkName = selectedWeek === 0 ? "cả tháng" : `Tuần ${selectedWeek}`;
     const prizeBanner = document.getElementById("lb-week-prize-banner");
-    const pz = BRANCH_PRIZES_K[selectedWeek];
-    if (prizeBanner) prizeBanner.textContent = pz
-      ? `🚩 Cờ thi đua · ${wkName} · đội Nhất nhận quỹ chăm sóc ${pz}k`
+    if (prizeBanner) prizeBanner.textContent = selectedWeek !== 0
+      ? `🚩 Cờ thi đua · ${wkName} · đội Nhất nhận quỹ 50k × số người`
       : "🏅 Vinh danh tập thể · tính điểm tổng cả 4 tuần";
     const branchStats = getBranchRaceStats(selectedWeek);
 
@@ -6464,9 +6457,8 @@ button {
     document.getElementById("adm-total-payout").textContent = totalVnd.toLocaleString("vi-VN") + "đ";
     const repEl = document.getElementById("adm-report-rows");
     const brTop = getBranchRaceStats(repWk);
-    const brPz = BRANCH_PRIZES_K[repWk] || 0;
     const brAll = getBranchRaceStats(0)[0]; // đội đang dẫn đầu cả 4 tuần => Vinh danh tập thể
-    repEl.innerHTML = `<div style="font-size:12px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--mint-light)">🏢 <b>Giải tập thể Tuần ${repWk}</b>: 🥇 ${esc(brTop[0].label)} (chỉ số ${brTop[0].index}) · ${brPz}k<br>🏅 <b>Vinh danh tập thể</b> (tổng 4 tuần): ${brAll.index > 0 ? `${esc(brAll.label)} (chỉ số ${brAll.index})` : "chưa có"}<div style="font-size:11px;color:var(--ink-60);margin-top:3px">Tạm tính theo bài đã duyệt; chốt sau 23:59 Chủ nhật.</div></div>`
+    repEl.innerHTML = `<div style="font-size:12px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--mint-light)">🏢 <b>Giải tập thể Tuần ${repWk}</b>: ${brTop[0].index > 0 ? `🥇 ${esc(brTop[0].label)} (chỉ số ${brTop[0].index}) · 50k × ${brTop[0].head} người = ${teamPrizeK(brTop[0])}k` : "chưa có"}<br>🏅 <b>Vinh danh tập thể</b> (tổng 4 tuần): ${brAll.index > 0 ? `${esc(brAll.label)} (chỉ số ${brAll.index})` : "chưa có"}<div style="font-size:11px;color:var(--ink-60);margin-top:3px">Tạm tính theo bài đã duyệt; chốt sau 23:59 Chủ nhật.</div></div>`
       + `<div style="font-size:11.5px;color:var(--ink-60);padding-bottom:6px">Cá nhân theo <b>Tuần ${repWk}</b> · cột phải: điểm tuần / tổng tháng</div>` + sorted.map((p, idx) => {
       const eligibleVnd = getEligibleGoldPayoutVnd(p.id);
       const isLocked = Boolean(p.locked || (p.violations || 0) >= 2);
