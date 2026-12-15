@@ -5355,8 +5355,6 @@ button {
             ${k ? `<b style="min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap">${esc(k.name)}${k.isMe ? " (Bạn)" : ""} · <span class="tabular">${k.score}</span> điểm</b>` : `<span style="color:var(--ink-40)">Chưa có, ai mở màn?</span>`}
           </div>`;
         }).join("")}
-        <div style="font-size:11px;color:var(--ink-60)">Người góp nhiều điểm nhất của mỗi cơ sở · vinh danh, không kèm tiền.</div>
-        <div style="font-size:11px;color:var(--ink-60)">🌟 = <b>Siêu săn sao</b>, đã đạt ${SUPER_HUNTER_POINTS} điểm cộng cả 4 tuần.</div>
       </div>`;
 
     const podiumEl = document.getElementById("lb-podium");
