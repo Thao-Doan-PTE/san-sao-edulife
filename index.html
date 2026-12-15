@@ -1544,7 +1544,7 @@ button {
   max-width: var(--app-max);
   min-height: 100dvh;
   padding: 28px 20px 36px;
-  background: linear-gradient(170deg, var(--forest) 0%, var(--ink) 46%, var(--mint) 46%, var(--mint) 100%);
+  background: linear-gradient(170deg, var(--forest) 0, var(--ink) 430px, var(--mint) 430px);
   display: flex;
   flex-direction: column;
   gap: 16px;
@@ -1570,15 +1570,17 @@ button {
 }
 
 /* Đăng nhập bằng Lark */
-.auth-or { display: flex; align-items: center; gap: 10px; color: var(--ink-60); font-size: 12px; font-weight: 700; }
-.auth-or::before, .auth-or::after { content: ""; flex: 1; height: 1px; background: rgba(16, 36, 10, 0.15); }
 .btn-lark {
-  height: 48px; border-radius: 14px; border: 1.5px solid #3370FF; background: #fff;
-  color: #1F2329; font-weight: 800; font-size: 15px; cursor: pointer;
+  height: 54px; border-radius: 14px; border: none; background: #245BDB;
+  color: #fff; font-weight: 800; font-size: 16px; cursor: pointer;
   display: flex; align-items: center; justify-content: center; gap: 8px;
 }
 .btn-lark:disabled { opacity: 0.6; cursor: default; }
-.btn-lark .lk-dot { width: 10px; height: 10px; border-radius: 3px; background: #3370FF; transform: rotate(45deg); }
+.btn-lark .lk-dot { width: 10px; height: 10px; border-radius: 3px; background: #fff; transform: rotate(45deg); }
+.auth-email-toggle {
+  min-height: 44px; border: none; background: none; cursor: pointer;
+  color: var(--ink-60); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
+}
 .np-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .np-branch {
   padding: 12px 8px; border-radius: 12px; border: 1.5px solid rgba(16, 36, 10, 0.15); background: #fff;
@@ -3240,14 +3242,18 @@ button {
     </div>
 
     <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+      <div class="auth-error" id="auth-error"></div>
+      <div id="lark-login-wrap" style="display:none;flex-direction:column;gap:12px">
+        <button type="button" class="btn-lark" id="btn-auth-lark"><span class="lk-dot"></span><span id="btn-auth-lark-txt">Đăng nhập bằng Lark</span></button>
+        <button type="button" class="auth-email-toggle" id="btn-auth-email-toggle" aria-expanded="false" aria-controls="auth-email-box">Đã có tài khoản email? Đăng nhập tại đây</button>
+      </div>
+      <div id="auth-email-box" style="display:flex;flex-direction:column;gap:12px">
       <div class="auth-tabs" id="auth-tabs">
         <button type="button" class="auth-tab on" data-auth-mode="login">Đăng nhập</button>
         <button type="button" class="auth-tab" data-auth-mode="register">Tạo tài khoản</button>
       </div>
 
       <form id="auth-form" autocomplete="on" novalidate style="display:flex;flex-direction:column;gap:12px;margin:0">
-      <div class="auth-error" id="auth-error"></div>
-
       <div id="auth-register-fields" style="display:none;flex-direction:column;gap:12px">
         <div class="field-group">
           <label class="label-caps" for="auth-name">Họ và tên</label>
@@ -3273,9 +3279,6 @@ button {
 
       <button type="submit" class="btn-primary" id="btn-auth-submit" style="margin-top:4px">Vào săn sao ngay!</button>
       </form>
-      <div id="lark-login-wrap" style="display:none;flex-direction:column;gap:10px">
-        <div class="auth-or">hoặc</div>
-        <button type="button" class="btn-lark" id="btn-auth-lark"><span class="lk-dot"></span><span id="btn-auth-lark-txt">Đăng nhập bằng Lark</span></button>
       </div>
           </div>
   </div>
@@ -6561,14 +6564,9 @@ button {
   let authMode = "login";
 
   // Đăng nhập bằng Lark: nhà cung cấp tuỳ chỉnh trên Supabase, đi qua trạm chuyển Edge Function "lark-oauth".
-  // Đang thử nghiệm: nút chỉ hiện khi mở link có ?lark=1. Thử thành công thì đổi LARK_LOGIN_ENABLED = true.
+  // Lark là cách vào chính. Email chỉ để người đã có tài khoản email đăng nhập tiếp. Đổi false để quay lại chỉ dùng email.
   const LARK_PROVIDER = "custom:lark";
-  const LARK_LOGIN_ENABLED = false;
-  let larkTestMode = false;
-  try {
-    if (/[?&]lark=1(&|$)/.test(location.search)) sessionStorage.setItem("sansao_lark_test", "1");
-    larkTestMode = sessionStorage.getItem("sansao_lark_test") === "1";
-  } catch (e) {}
+  const LARK_LOGIN_ENABLED = true;
 
   // Lỗi do Lark/Supabase trả về trên đường dẫn sau khi đăng nhập thất bại
   function readOAuthError() {
@@ -6647,7 +6645,17 @@ button {
   });
 
   const larkWrap = document.getElementById("lark-login-wrap");
-  if (larkWrap && isCloudMode && sb && (LARK_LOGIN_ENABLED || larkTestMode)) larkWrap.style.display = "flex";
+  const emailBox = document.getElementById("auth-email-box");
+  const emailToggle = document.getElementById("btn-auth-email-toggle");
+  function setEmailBox(open) {
+    emailBox.style.display = open ? "flex" : "none";
+    emailToggle.setAttribute("aria-expanded", open ? "true" : "false");
+  }
+  if (isCloudMode && sb && LARK_LOGIN_ENABLED) {
+    larkWrap.style.display = "flex";
+    setEmailBox(false);
+    emailToggle.addEventListener("click", () => setEmailBox(emailBox.style.display === "none"));
+  }
   const btnLark = document.getElementById("btn-auth-lark");
   if (btnLark) btnLark.addEventListener("click", async () => {
     if (!sb) return;
@@ -6667,10 +6675,17 @@ button {
       txt.textContent = "Đăng nhập bằng Lark";
     }
   });
+  // Bấm Back từ trang Lark: trình duyệt khôi phục trang cũ, mở lại nút để bấm tiếp
+  window.addEventListener("pageshow", e => {
+    if (!e.persisted || !btnLark) return;
+    btnLark.disabled = false;
+    document.getElementById("btn-auth-lark-txt").textContent = "Đăng nhập bằng Lark";
+  });
 
   // Hỏi tên + đội (cơ sở + team) một lần cho mỗi tài khoản
   function askTeam(defaultName) {
     return new Promise(resolve => {
+      closeAuthOverlay(); // màn đăng nhập nằm trên popup, không đóng thì người vừa đăng nhập không thấy popup
       openModal(`
         <div style="display:flex;flex-direction:column;gap:12px">
           <div style="font-size:19px;font-weight:900">Bạn thuộc đội nào? 👋</div>
