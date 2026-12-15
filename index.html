@@ -1577,10 +1577,8 @@ button {
 }
 .btn-lark:disabled { opacity: 0.6; cursor: default; }
 .btn-lark .lk-dot { width: 10px; height: 10px; border-radius: 3px; background: #fff; transform: rotate(45deg); }
-.auth-email-toggle {
-  min-height: 44px; border: none; background: none; cursor: pointer;
-  color: var(--ink-60); font-size: 13px; font-weight: 700; text-decoration: underline; text-underline-offset: 3px;
-}
+.auth-note { display: none; padding: 10px 12px; border-radius: 12px; background: #FFF6E5; border: 1px solid rgba(255, 159, 28, 0.48); color: #7A4400; font-size: 13px; font-weight: 600; line-height: 1.45; }
+.auth-note.show { display: block; }
 .np-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .np-branch {
   padding: 12px 8px; border-radius: 12px; border: 1.5px solid rgba(16, 36, 10, 0.15); background: #fff;
@@ -1597,17 +1595,6 @@ button {
   transition: all 0.16s ease;
 }
 
-.pw-wrap { position: relative; }
-.pw-wrap .field-input { padding-right: 50px; }
-.pw-toggle {
-  position: absolute; right: 5px; top: 50%; transform: translateY(-50%);
-  width: 40px; height: 40px; border: 0; border-radius: 10px; background: transparent;
-  font-size: 19px; line-height: 1; cursor: pointer; display: flex; align-items: center; justify-content: center;
-}
-.pw-toggle:focus-visible { outline: 2px solid var(--leaf); outline-offset: 1px; }
-.remember-row { display: flex; align-items: center; gap: 8px; font-size: 12.5px; font-weight: 600; color: var(--ink-60); cursor: pointer; user-select: none; }
-.remember-row input { width: 17px; height: 17px; accent-color: var(--leaf); flex-shrink: 0; margin: 0; }
-.remember-hint { font-size: 11px; color: var(--ink-60); line-height: 1.4; margin-top: -6px; }
 .auth-tab.on {
   background: var(--ink);
   color: var(--white);
@@ -3242,45 +3229,10 @@ button {
     </div>
 
     <div class="card" style="padding:18px;display:flex;flex-direction:column;gap:12px">
+      <div class="auth-note" id="auth-note"></div>
       <div class="auth-error" id="auth-error"></div>
-      <div id="lark-login-wrap" style="display:none;flex-direction:column;gap:12px">
-        <button type="button" class="btn-lark" id="btn-auth-lark"><span class="lk-dot"></span><span id="btn-auth-lark-txt">Đăng nhập bằng Lark</span></button>
-        <button type="button" class="auth-email-toggle" id="btn-auth-email-toggle" aria-expanded="false" aria-controls="auth-email-box">Đã có tài khoản email? Đăng nhập tại đây</button>
-      </div>
-      <div id="auth-email-box" style="display:flex;flex-direction:column;gap:12px">
-      <div class="auth-tabs" id="auth-tabs">
-        <button type="button" class="auth-tab on" data-auth-mode="login">Đăng nhập</button>
-        <button type="button" class="auth-tab" data-auth-mode="register">Tạo tài khoản</button>
-      </div>
-
-      <form id="auth-form" autocomplete="on" novalidate style="display:flex;flex-direction:column;gap:12px;margin:0">
-      <div id="auth-register-fields" style="display:none;flex-direction:column;gap:12px">
-        <div class="field-group">
-          <label class="label-caps" for="auth-name">Họ và tên</label>
-          <input id="auth-name" name="name" class="field-input" type="text" autocomplete="name" placeholder="VD: Nguyễn Minh Anh">
-        </div>
-      </div>
-
-      <div class="field-group">
-        <label class="label-caps" for="auth-email">Email</label>
-        <input id="auth-email" name="email" class="field-input" type="email" autocomplete="username" inputmode="email" autocapitalize="none" spellcheck="false" placeholder="ban@gmail.com">
-      </div>
-
-      <div class="field-group">
-        <label class="label-caps" for="auth-password">Mật khẩu</label>
-        <div class="pw-wrap">
-          <input id="auth-password" name="password" class="field-input" type="password" autocomplete="current-password" placeholder="Tối thiểu 6 ký tự">
-          <button type="button" class="pw-toggle" id="btn-toggle-pw" aria-label="Hiện mật khẩu" aria-pressed="false" title="Hiện mật khẩu">👁️</button>
-        </div>
-      </div>
-
-      <label class="remember-row" for="auth-remember"><input type="checkbox" id="auth-remember" checked>Ghi nhớ email trên máy này</label>
-      <div class="remember-hint">💡 Khi trình duyệt hỏi <b>“Lưu mật khẩu?”</b>, bấm <b>Lưu</b> để lần sau tự điền. Máy dùng chung thì đừng lưu.</div>
-
-      <button type="submit" class="btn-primary" id="btn-auth-submit" style="margin-top:4px">Vào săn sao ngay!</button>
-      </form>
-      </div>
-          </div>
+      <button type="button" class="btn-lark" id="btn-auth-lark"><span class="lk-dot"></span><span id="btn-auth-lark-txt">Đăng nhập bằng Lark</span></button>
+    </div>
   </div>
 </div>
 
@@ -4925,7 +4877,7 @@ button {
     }
     if (isCloudMode && !currentSession) {
       showToast("⚠️ Phiên đăng nhập đã hết — vui lòng đăng nhập lại!");
-      openAuthOverlay("login");
+      openAuthOverlay();
       return false;
     }
     if (inpLink2) form.mapLink = cleanMapLink(inpLink2.value);
@@ -6578,12 +6530,16 @@ button {
   const isCloudMode = Boolean(sbCfg.url && sbCfg.anonKey && window.supabase && window.supabase.createClient);
   const sb = isCloudMode ? window.supabase.createClient(sbCfg.url, sbCfg.anonKey) : null;
   let currentSession = null;
-  let authMode = "login";
 
   // Đăng nhập bằng Lark: nhà cung cấp tuỳ chỉnh trên Supabase, đi qua trạm chuyển Edge Function "lark-oauth".
-  // Lark là cách vào chính. Email chỉ để người đã có tài khoản email đăng nhập tiếp. Đổi false để quay lại chỉ dùng email.
+  // Từ 15/12/2026 chỉ đăng nhập bằng Lark, đã bỏ hẳn đăng nhập bằng email.
   const LARK_PROVIDER = "custom:lark";
-  const LARK_LOGIN_ENABLED = true;
+  // Phiên cũ đăng nhập bằng email (tài khoản chưa từng nối với Lark)
+  function isEmailOnlySession(session) {
+    const md = (session && session.user && session.user.app_metadata) || {};
+    const provs = Array.isArray(md.providers) && md.providers.length ? md.providers : (md.provider ? [md.provider] : []);
+    return provs.length > 0 && provs.every(x => x === "email");
+  }
 
   // Lỗi do Lark/Supabase trả về trên đường dẫn sau khi đăng nhập thất bại
   function readOAuthError() {
@@ -6603,76 +6559,22 @@ button {
     authError.classList.toggle("show", Boolean(msg));
   }
 
-  // Ghi nhớ email (KHÔNG lưu mật khẩu trong app — để trình duyệt/trình quản lý mật khẩu lo phần đó)
-  const AUTH_EMAIL_KEY = "sansao_last_email";
-  const AUTH_REMEMBER_KEY = "sansao_remember_email";
-  function rememberAuthEmail(email) {
-    const on = document.getElementById("auth-remember").checked;
-    try {
-      localStorage.setItem(AUTH_REMEMBER_KEY, on ? "1" : "0");
-      if (on && email) localStorage.setItem(AUTH_EMAIL_KEY, email);
-      else localStorage.removeItem(AUTH_EMAIL_KEY);
-    } catch (e) {}
-  }
-  function setPasswordVisible(show) {
-    const inp = document.getElementById("auth-password");
-    const tg = document.getElementById("btn-toggle-pw");
-    inp.type = show ? "text" : "password";
-    tg.textContent = show ? "🙈" : "👁️";
-    tg.setAttribute("aria-pressed", show ? "true" : "false");
-    tg.setAttribute("aria-label", show ? "Ẩn mật khẩu" : "Hiện mật khẩu");
-    tg.title = show ? "Ẩn mật khẩu" : "Hiện mật khẩu";
-  }
-  document.getElementById("btn-toggle-pw").addEventListener("click", () => {
-    const inp = document.getElementById("auth-password");
-    setPasswordVisible(inp.type === "password");
-    inp.focus();
-  });
-
-  function openAuthOverlay(mode) {
-    authMode = mode || "login";
-    const pwInp = document.getElementById("auth-password");
-    pwInp.setAttribute("autocomplete", authMode === "register" ? "new-password" : "current-password");
-    setPasswordVisible(false);
-    try {
-      const remember = localStorage.getItem(AUTH_REMEMBER_KEY) !== "0";
-      document.getElementById("auth-remember").checked = remember;
-      const saved = localStorage.getItem(AUTH_EMAIL_KEY);
-      const emInp = document.getElementById("auth-email");
-      if (remember && saved && !emInp.value) emInp.value = saved;
-    } catch (e) {}
-    document.querySelectorAll("#auth-tabs .auth-tab").forEach(b => b.classList.toggle("on", b.dataset.authMode === authMode));
-    document.getElementById("auth-register-fields").style.display = authMode === "register" ? "flex" : "none";
-    document.getElementById("btn-auth-submit").textContent = authMode === "register" ? "Tạo tài khoản & bắt đầu!" : "Vào săn sao ngay!";
-    setMascot("auth-mascot-img", authMode === "register" ? "cheer" : "happy");
+  function openAuthOverlay(note) {
+    const noteEl = document.getElementById("auth-note");
+    noteEl.textContent = note || "";
+    noteEl.classList.toggle("show", Boolean(note));
+    setMascot("auth-mascot-img", "happy");
     showAuthError("");
     authOverlay.classList.add("open");
   }
 
   function closeAuthOverlay() {
     authOverlay.classList.remove("open");
-    // Vào app rồi thì xóa mật khẩu khỏi ô nhập: máy dùng chung, người sau không bấm 👁️ xem được
-    const pwInp = document.getElementById("auth-password");
-    if (pwInp) pwInp.value = "";
-    setPasswordVisible(false);
   }
 
-  document.querySelectorAll("#auth-tabs .auth-tab").forEach(btn => {
-    btn.addEventListener("click", () => openAuthOverlay(btn.dataset.authMode));
-  });
+  // Bỏ đăng nhập email: xóa email từng ghi nhớ trên máy
+  try { ["sansao_last_email", "sansao_remember_email"].forEach(k => localStorage.removeItem(k)); } catch (e) {}
 
-  const larkWrap = document.getElementById("lark-login-wrap");
-  const emailBox = document.getElementById("auth-email-box");
-  const emailToggle = document.getElementById("btn-auth-email-toggle");
-  function setEmailBox(open) {
-    emailBox.style.display = open ? "flex" : "none";
-    emailToggle.setAttribute("aria-expanded", open ? "true" : "false");
-  }
-  if (isCloudMode && sb && LARK_LOGIN_ENABLED) {
-    larkWrap.style.display = "flex";
-    setEmailBox(false);
-    emailToggle.addEventListener("click", () => setEmailBox(emailBox.style.display === "none"));
-  }
   const btnLark = document.getElementById("btn-auth-lark");
   if (btnLark) btnLark.addEventListener("click", async () => {
     if (!sb) return;
@@ -6759,7 +6661,7 @@ button {
       renderAll();
       showToast("Đã đăng xuất khỏi tài khoản.");
     }
-    openAuthOverlay("login");
+    openAuthOverlay();
   });
 
   const ADMIN_EMAILS = ["thaodoan.mkt@gmail.com", "linhntedulife@gmail.com"];
@@ -6813,7 +6715,7 @@ button {
       return; // giữ dữ liệu cũ, không xóa trắng màn hình
     }
 
-    let profiles = profRes.data || [];
+    let profiles = (profRes.data || []).filter(p => p.branch !== "GOP" || p.id === uid); // GOP = tài khoản email cũ đã gộp sang Lark
     const reviews = revRes.data || [];
     const cfg = cfgRes.data;
 
@@ -7074,108 +6976,6 @@ button {
     if (profBtn) profBtn.style.display = canAdmin ? "flex" : "none";
   }
 
-  document.getElementById("auth-form").addEventListener("submit", async (ev) => {
-    ev.preventDefault();
-    const email = document.getElementById("auth-email").value.trim();
-    const password = document.getElementById("auth-password").value;
-    const fullName = document.getElementById("auth-name").value.trim();
-
-    if (!email || !password) {
-      showAuthError("Vui lòng nhập đầy đủ Email và Mật khẩu.");
-      return;
-    }
-    if (password.length < 6) {
-      showAuthError("Mật khẩu cần tối thiểu 6 ký tự.");
-      return;
-    }
-    if (authMode === "register" && !fullName) {
-      showAuthError("Vui lòng nhập Họ và tên của bạn.");
-      return;
-    }
-
-    if (typeof cloudLibMissing !== "undefined" && cloudLibMissing) {
-      showAuthError("⚠️ Chưa kết nối được máy chủ. Kiểm tra mạng rồi tải lại trang.");
-      return;
-    }
-    if (isCloudMode && sb) {
-      showAuthError("");
-      const btn = document.getElementById("btn-auth-submit");
-      btn.disabled = true;
-      btn.textContent = "Đang xử lý...";
-      try {
-        if (authMode === "register") {
-          const { data, error } = await sb.auth.signUp({
-            email,
-            password,
-            options: { data: { full_name: fullName } } // đội được hỏi ở popup ngay sau khi vào app
-          });
-          if (error) throw error;
-          rememberAuthEmail(email);
-          if (data.session) {
-            currentSession = data.session;
-            await syncFromSupabase();
-            subscribeRealtimeReviews();
-            closeAuthOverlay();
-            showToast(`Chào mừng ${fullName} gia nhập Săn Sao! 🎉`);
-          } else {
-            showToast("Đã tạo tài khoản! Kiểm tra email xác nhận hoặc đăng nhập ngay.");
-            openAuthOverlay("login");
-          }
-        } else {
-          const { data, error } = await sb.auth.signInWithPassword({ email, password });
-          if (error) throw error;
-          rememberAuthEmail(email);
-          currentSession = data.session;
-          await syncFromSupabase();
-          subscribeRealtimeReviews();
-          closeAuthOverlay();
-          showToast(`Chào mừng ${state.user.name} quay lại! 👋`);
-        }
-      } catch (err) {
-        showAuthError(err.message || "Đăng nhập thất bại, vui lòng thử lại.");
-      } finally {
-        btn.disabled = false;
-        btn.textContent = authMode === "register" ? "Tạo tài khoản & bắt đầu!" : "Vào săn sao ngay!";
-      }
-    } else {
-      // Local Demo multi-account switching
-      const nameToUse = authMode === "register" ? fullName : (email.split("@")[0] || "Thợ săn");
-      state.weeks[1].forEach(w => { w.isMe = false; });
-      let existing = state.weeks[1].find(w => w.name.toLowerCase() === nameToUse.toLowerCase());
-      if (!existing) {
-        existing = {
-          id: "local-" + Date.now(),
-          name: nameToUse,
-          initials: getInitials(nameToUse),
-          branch: "Hà Nội",
-          score: 0,
-          gold: 0,
-          color: "#D9E7D1",
-          isMe: true
-        };
-        state.weeks[1].push(existing);
-      } else {
-        existing.isMe = true;
-      }
-      [1, 2, 3, 4].forEach(w => (state.weeks[w] || []).forEach(r => { r.isMe = r.id === existing.id; }));
-      state.user = {
-        id: existing.id,
-        name: existing.name,
-        initials: existing.initials,
-        branch: existing.branch,
-        email,
-        role: "admin",
-        tickets: 1
-      };
-      selectedLbBranch = existing.branch;
-      form.branch = existing.branch;
-      saveState();
-      closeAuthOverlay();
-      renderAll();
-      showToast(`Đã vào tài khoản ${existing.name} (Demo)! 👋`);
-    }
-  });
-
   // Cloud helper hooks for Submit, Approve, Reject, Campaign
   // Trả về true nếu server đã lưu bài thành công
   async function cloudSubmitReview(rec) {
@@ -7317,18 +7117,23 @@ button {
   // Cấu hình Supabase có nhưng thư viện không tải được (mạng chặn CDN) => KHÔNG được rơi về chế độ demo
   const cloudLibMissing = CLOUD_CONFIGURED && !isCloudMode;
   if (cloudLibMissing) {
-    openAuthOverlay("login");
+    openAuthOverlay();
     showAuthError("⚠️ Không kết nối được máy chủ Săn Sao (thư viện Supabase chưa tải được). Kiểm tra mạng / tắt chặn quảng cáo rồi tải lại trang.");
   }
 
   if (isCloudMode && sb) {
-    sb.auth.getSession().then(({ data }) => {
-      if (data && data.session) {
+    sb.auth.getSession().then(async ({ data }) => {
+      if (data && data.session && isEmailOnlySession(data.session)) {
+        try { await sb.auth.signOut({ scope: "local" }); } catch (e) {}
+        state = blankCloudState();
+        renderAll();
+        openAuthOverlay("Từ giờ chỉ đăng nhập bằng Lark. Bài và điểm ở tài khoản email của bạn sẽ được BTC chuyển sang tài khoản Lark.");
+      } else if (data && data.session) {
         currentSession = data.session;
         syncFromSupabase();
         subscribeRealtimeReviews();
       } else {
-        openAuthOverlay("login");
+        openAuthOverlay();
         const oauthErr = readOAuthError();
         if (oauthErr) showAuthError("Chưa đăng nhập bằng Lark được: " + oauthErr);
       }
