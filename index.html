@@ -3253,15 +3253,6 @@ button {
           <label class="label-caps" for="auth-name">Họ và tên</label>
           <input id="auth-name" name="name" class="field-input" type="text" autocomplete="name" placeholder="VD: Nguyễn Minh Anh">
         </div>
-        <div class="field-group">
-          <label class="label-caps" for="auth-branch">Cơ sở làm việc</label>
-          <select id="auth-branch" class="field-input">
-            <option value="Hà Nội">Hà Nội</option>
-            <option value="Đà Nẵng">Đà Nẵng</option>
-            <option value="Q10">HCM - Q.10</option>
-            <option value="Bình Thạnh">HCM - Q.BT</option>
-          </select>
-        </div>
       </div>
 
       <div class="field-group">
@@ -6677,7 +6668,7 @@ button {
     }
   });
 
-  // Hỏi tên + đội (cơ sở + team) một lần: người mới vào bằng Lark, hoặc tài khoản cũ ở Q.10 chưa chọn team
+  // Hỏi tên + đội (cơ sở + team) một lần cho mỗi tài khoản
   function askTeam(defaultName) {
     return new Promise(resolve => {
       openModal(`
@@ -6838,24 +6829,35 @@ button {
     // Tự tạo hồ sơ nếu tài khoản chưa có dòng profiles
     let myProf = profiles.find(p => p.id === uid);
     const savedUnit = pickedUnits[uid] || (myProf ? myProf.branch : metaBranch) || "";
-    const needPick = !teamByKey(savedUnit) && !(myProf && myProf.role === "admin");
+    // Ai cũng tự chọn đội 1 lần (kể cả tài khoản cũ, vì form đăng ký trước đây để sẵn "Hà Nội").
+    // Dấu "đã chọn" nằm ở tài khoản (user_metadata.team_ok) và trên máy (localStorage).
+    let teamOk = Boolean(pickedUnits[uid] || md.team_ok);
+    try { teamOk = teamOk || localStorage.getItem("sansao_team_ok_" + uid) === "1"; } catch (e) {}
+    if (!teamOk && !profRes.error) {
+      // Đã chọn trên máy khác mà phiên ở máy này chưa cập nhật
+      try { const { data: fresh } = await sb.auth.getUser(); teamOk = Boolean(fresh && fresh.user && fresh.user.user_metadata && fresh.user.user_metadata.team_ok); } catch (e) {}
+      if (!currentSession || currentSession.user.id !== uid) return;
+    }
+    const needPick = !teamOk || !teamByKey(savedUnit);
     if (needPick && !profRes.error) {
-      // Lần đầu vào bằng Lark, hoặc tài khoản cũ ở Q.10 chưa có team
       const picked = await askTeam((myProf && myProf.full_name) || metaName);
       if (!currentSession || currentSession.user.id !== uid) return;
       metaName = picked.name;
       metaBranch = picked.unit;
       pickedUnits[uid] = picked.unit;
+      let saved = true;
       if (myProf) {
         const { data: moved, error: mvErr } = await sb.from("profiles").update({ branch: picked.unit, full_name: picked.name }).eq("id", uid).select("branch").maybeSingle();
         if (mvErr || !moved) {
+          saved = false; // lần mở app sau sẽ hỏi lại
           console.warn("profiles team error:", mvErr);
           showToast("⚠️ Chưa lưu được team, bạn báo BTC giúp nhé.");
         }
         myProf.branch = picked.unit;
         myProf.full_name = picked.name;
       }
-      try { await sb.auth.updateUser({ data: { full_name: metaName, branch: metaBranch } }); } catch (e) {}
+      if (saved) { try { localStorage.setItem("sansao_team_ok_" + uid, "1"); } catch (e) {} }
+      try { await sb.auth.updateUser({ data: { full_name: metaName, branch: metaBranch, team_ok: saved } }); } catch (e) {}
     }
     if (myProf && pickedUnits[uid] && !teamByKey(myProf.branch)) myProf.branch = pickedUnits[uid]; // máy chủ chưa lưu được: giữ đội vừa chọn trong phiên này
     if (!metaBranch) metaBranch = savedUnit || "Hà Nội";
@@ -7032,7 +7034,6 @@ button {
     const email = document.getElementById("auth-email").value.trim();
     const password = document.getElementById("auth-password").value;
     const fullName = document.getElementById("auth-name").value.trim();
-    const branch = document.getElementById("auth-branch").value;
 
     if (!email || !password) {
       showAuthError("Vui lòng nhập đầy đủ Email và Mật khẩu.");
@@ -7061,7 +7062,7 @@ button {
           const { data, error } = await sb.auth.signUp({
             email,
             password,
-            options: { data: { full_name: fullName, branch } }
+            options: { data: { full_name: fullName } } // đội được hỏi ở popup ngay sau khi vào app
           });
           if (error) throw error;
           rememberAuthEmail(email);
@@ -7101,7 +7102,7 @@ button {
           id: "local-" + Date.now(),
           name: nameToUse,
           initials: getInitials(nameToUse),
-          branch,
+          branch: "Hà Nội",
           score: 0,
           gold: 0,
           color: "#D9E7D1",
