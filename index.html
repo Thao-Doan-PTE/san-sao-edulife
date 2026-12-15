@@ -2399,6 +2399,10 @@ button {
             <span><b>Tuần 4</b> (04/01–10/01) · Chung kết</span>
             <b style="color:#9A5200">🥇 800k</b>
           </div>
+          <div class="row-between" style="padding:7px 9px;border-radius:10px;background:#0A6B3A;color:#fff;gap:8px">
+            <span><b>Chung cuộc</b> · Nhất cả 4 tuần</span>
+            <b style="color:#FFC83D;white-space:nowrap">🏅 Bằng vinh danh</b>
+          </div>
         </div>
         <div style="font-size:11.5px;color:var(--ink-60);line-height:1.45">
           Cơ sở Nhất mỗi tuần <b>giữ Cờ thi đua</b> và nhận <b>quỹ chăm sóc cơ sở</b> (số bên phải), cả cơ sở cùng quyết: liên hoan hoặc sắm đồ cho cơ sở. Xếp theo chỉ số: 70% chỉ tiêu + 30% số người tham gia.
@@ -2775,6 +2779,10 @@ button {
               <b class="tabular" style="white-space:nowrap;text-align:right"><span style="display:block;font-size:11px;font-weight:700;color:var(--ink-60);line-height:1.2">Tổng</span>500.000đ</b>
             </div>
             <div class="row-between" style="padding:8px 10px;border-radius:11px;background:#FFF7E0;gap:8px">
+              <span>🏅 <b>Bằng vinh danh tập thể</b><br><span style="font-size:11.5px;color:var(--ink-60)">Cho cơ sở Nhất chung cuộc, tính cả 4 tuần</span></span>
+              <b style="white-space:nowrap">1 bằng</b>
+            </div>
+            <div class="row-between" style="padding:8px 10px;border-radius:11px;background:var(--mint);gap:8px">
               <span>🔥 <b>Người giữ lửa</b><br><span style="font-size:11.5px;color:var(--ink-60)">Người góp nhiều điểm nhất của mỗi cơ sở, mỗi tuần</span></span>
               <b style="white-space:nowrap">Vinh danh</b>
             </div>
@@ -2791,7 +2799,8 @@ button {
             </div>
             • Cơ sở dẫn đầu hiện <b>🚩</b> trên app; chốt tuần, cơ sở Nhất <b>giữ Cờ thi đua</b> của tuần.<br>
             • Quỹ giao quản lý cơ sở, <b>cả cơ sở cùng quyết</b>: liên hoan hoặc sắm đồ cho cơ sở.<br>
-            • Mỗi tuần tính lại từ đầu. Chốt <b>23:59 Chủ nhật</b>, chi sau 7 ngày kiểm tra.
+            • Mỗi tuần tính lại từ đầu. Chốt <b>23:59 Chủ nhật</b>, chi sau 7 ngày kiểm tra.<br>
+            • Hết 4 tuần, cơ sở có <b>chỉ số cả tháng cao nhất</b> nhận <b>🏅 Bằng vinh danh tập thể</b>, trao sau khi kiểm tra xong tuần 4. Xem ở Vinh danh → 4 Cơ sở → Cả tháng.
           </div>
           <div class="rule-prize-box">
             <b>📊 Cơ sở nào giữ cờ?</b><br>
@@ -5182,7 +5191,7 @@ button {
     const pz = BRANCH_PRIZES_K[selectedWeek];
     if (prizeBanner) prizeBanner.textContent = pz
       ? `🚩 Cờ thi đua · ${wkName} · cơ sở Nhất nhận quỹ chăm sóc ${pz}k`
-      : "🚩 Cờ thi đua · cả tháng · tổng hợp 4 tuần, cờ trao theo từng tuần";
+      : "🏅 Cả tháng · cơ sở Nhất chung cuộc nhận Bằng vinh danh tập thể";
     const branchStats = getBranchRaceStats(selectedWeek);
 
     const [b1, b2, b3] = branchStats;
@@ -6426,7 +6435,8 @@ button {
     const repEl = document.getElementById("adm-report-rows");
     const brTop = getBranchRaceStats(repWk);
     const brPz = BRANCH_PRIZES_K[repWk] || 0;
-    repEl.innerHTML = `<div style="font-size:12px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--mint-light)">🏢 <b>Giải tập thể Tuần ${repWk}</b>: 🥇 ${esc(bLabel(brTop[0].branch))} (chỉ số ${brTop[0].index}) · ${brPz}k<div style="font-size:11px;color:var(--ink-60);margin-top:3px">Tạm tính theo bài đã duyệt; chốt sau 23:59 Chủ nhật.</div></div>`
+    const brAll = getBranchRaceStats(0)[0]; // cơ sở đang dẫn đầu cả 4 tuần => Bằng vinh danh tập thể
+    repEl.innerHTML = `<div style="font-size:12px;padding:8px 10px;margin-bottom:8px;border-radius:10px;background:var(--mint-light)">🏢 <b>Giải tập thể Tuần ${repWk}</b>: 🥇 ${esc(bLabel(brTop[0].branch))} (chỉ số ${brTop[0].index}) · ${brPz}k<br>🏅 <b>Bằng chung cuộc</b> (cả 4 tuần): ${brAll.index > 0 ? `${esc(bLabel(brAll.branch))} (chỉ số ${brAll.index})` : "chưa có"}<div style="font-size:11px;color:var(--ink-60);margin-top:3px">Tạm tính theo bài đã duyệt; chốt sau 23:59 Chủ nhật.</div></div>`
       + `<div style="font-size:11.5px;color:var(--ink-60);padding-bottom:6px">Cá nhân theo <b>Tuần ${repWk}</b> · cột phải: điểm tuần / tổng tháng</div>` + sorted.map((p, idx) => {
       const eligibleVnd = getEligibleGoldPayoutVnd(p.id);
       const isLocked = Boolean(p.locked || (p.violations || 0) >= 2);
