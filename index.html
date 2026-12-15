@@ -2667,6 +2667,23 @@ button {
         <button type="button" class="auth-tab" data-guide-tab="howto">🗺️ Cách làm & Link Maps</button>
       </div>
 
+      <!-- Chú ý: để trên cùng, hiện ở cả 2 mục con của Thể lệ -->
+      <div class="card" style="background:#FFF6E5;border:1.5px solid rgba(255,159,28,0.48);box-shadow:none">
+        <div class="row-center" style="gap:10px;margin-bottom:10px">
+          <img id="guide-warn-mascot" class="mascot-img js-mascot" alt="Lưu ý" style="width:48px;height:48px;flex-shrink:0">
+          <div>
+            <b style="font-size:14px;color:#9A5200">⚠️ 4 điều để Google KHÔNG ẩn review</b>
+            <div style="font-size:11.5px;color:#7A4400;font-weight:600;margin-top:2px">Bài bị ẩn trong 7 ngày sẽ bị trừ điểm!</div>
+          </div>
+        </div>
+        <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.5;color:var(--ink)">
+          <div><b>📶 Dùng 4G/5G, không dùng Wi-Fi cơ sở:</b> nhiều khách đăng liên tiếp từ cùng 1 mạng dễ bị Google coi là spam.</div>
+          <div><b>✍️ Khách tự viết bằng lời của mình:</b> không gửi một đoạn văn mẫu giống nhau cho nhiều khách.</div>
+          <div><b>📧 Dùng Gmail cá nhân khách vẫn dùng hằng ngày:</b> không lập Gmail mới để đánh giá dồn dập.</div>
+          <div><b>⏱️ Giãn cách 20 phút</b> giữa 2 review cùng cơ sở.</div>
+        </div>
+      </div>
+
       <!-- SUB-TAB 1: THỂ LỆ (viết cho người chơi: ngắn, rõ, có ví dụ) -->
       <div class="guide-panel active" id="guide-panel-rules">
         <div class="mascot-tip">
@@ -2889,6 +2906,20 @@ button {
 
       <!-- SUB-TAB 2: CÁCH LÀM TỪNG BƯỚC, LẤY LINK, 4 LINK MAPS -->
       <div class="guide-panel" id="guide-panel-howto">
+        <!-- GPS Guide Card -->
+        <div class="card">
+          <div class="row-between">
+            <b style="font-size:14px">📍 Mẹo: bật định vị khi chụp ảnh</b>
+            <span style="font-size:11.5px;font-weight:700;color:var(--leaf)">Ảnh “thật” hơn với Google</span>
+          </div>
+          <div style="font-size:12px;color:var(--ink-60);margin-top:4px">Ảnh có vị trí tại cơ sở giúp bài review hiển thị bền hơn (không bắt buộc).</div>
+          <div class="chip-wrap" id="gps-os-tabs">
+            <button class="chip on" data-os="ios">iPhone</button>
+            <button class="chip" data-os="android">Android</button>
+          </div>
+          <div class="gps-steps" id="gps-os-content"></div>
+        </div>
+
         <div class="mascot-tip">
           <img id="guide-top-mascot" class="mascot-img js-mascot bob" alt="Mascot" style="width:74px;height:74px;flex-shrink:0">
           <div style="font-size:13px;font-weight:700;line-height:1.48;color:var(--ink)">
@@ -2927,37 +2958,6 @@ button {
             <span style="font-size:11px;font-weight:700;color:var(--leaf)" id="guide-share-count">Link chính thức</span>
           </div>
           <div id="guide-branches-list" style="display:flex;flex-direction:column;gap:10px"></div>
-        </div>
-
-        <!-- Google Anti-Spam Warning Note -->
-        <div class="card" style="background:#FFF6E5;border:1.5px solid rgba(255,159,28,0.48);box-shadow:none">
-          <div class="row-center" style="gap:10px;margin-bottom:10px">
-            <img id="guide-warn-mascot" class="mascot-img js-mascot" alt="Lưu ý" style="width:48px;height:48px;flex-shrink:0">
-            <div>
-              <b style="font-size:14px;color:#9A5200">⚠️ 4 điều để Google KHÔNG ẩn review</b>
-              <div style="font-size:11.5px;color:#7A4400;font-weight:600;margin-top:2px">Bài bị ẩn trong 7 ngày sẽ bị trừ điểm!</div>
-            </div>
-          </div>
-          <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.5;color:var(--ink)">
-            <div><b>📶 Dùng 4G/5G, không dùng Wi-Fi cơ sở:</b> nhiều khách đăng liên tiếp từ cùng 1 mạng dễ bị Google coi là spam.</div>
-            <div><b>✍️ Khách tự viết bằng lời của mình:</b> không gửi một đoạn văn mẫu giống nhau cho nhiều khách.</div>
-            <div><b>📧 Dùng Gmail cá nhân khách vẫn dùng hằng ngày:</b> không lập Gmail mới để đánh giá dồn dập.</div>
-            <div><b>⏱️ Giãn cách 20 phút</b> giữa 2 review cùng cơ sở.</div>
-          </div>
-        </div>
-
-        <!-- GPS Guide Card -->
-        <div class="card">
-          <div class="row-between">
-            <b style="font-size:14px">📍 Mẹo: bật định vị khi chụp ảnh</b>
-            <span style="font-size:11.5px;font-weight:700;color:var(--leaf)">Ảnh “thật” hơn với Google</span>
-          </div>
-          <div style="font-size:12px;color:var(--ink-60);margin-top:4px">Ảnh có vị trí tại cơ sở giúp bài review hiển thị bền hơn (không bắt buộc).</div>
-          <div class="chip-wrap" id="gps-os-tabs">
-            <button class="chip on" data-os="ios">iPhone</button>
-            <button class="chip" data-os="android">Android</button>
-          </div>
-          <div class="gps-steps" id="gps-os-content"></div>
         </div>
 
         <!-- Guide Bottom Mascot CTA -->
