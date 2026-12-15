@@ -970,6 +970,7 @@ button {
 .podium-col {
   text-align: center;
   flex: 1;
+  min-width: 0;
   max-width: 118px;
 }
 
@@ -990,10 +991,13 @@ button {
 .podium-name {
   font-size: 12.5px;
   font-weight: 700;
+  line-height: 1.25;
   margin-top: 6px;
-  white-space: nowrap;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
   overflow: hidden;
-  text-overflow: ellipsis;
+  overflow-wrap: anywhere;
 }
 
 .podium-branch {
@@ -2281,7 +2285,7 @@ button {
 
       <div class="home-header">
         <div>
-          <div class="greeting-sub"><span>Xin chào thợ săn Sao Edulife</span><span class="wave-hand">👋</span><span class="greeting-sparkle" style="font-size:13px">✨</span></div>
+          <div class="greeting-sub"><span id="home-greet-title">Xin chào thợ săn Sao Edulife</span><span class="wave-hand">👋</span><span class="greeting-sparkle" style="font-size:13px">✨</span></div>
           <div class="greeting-name-row">
             <div class="greeting-name" id="home-user-name">Thợ săn Sao</div>
             <span class="greeting-sparkle">✨</span>
@@ -2833,7 +2837,13 @@ button {
             • Nhận <b>lộc nhỏ 10k–100k</b> hoặc <b>+10 điểm</b> (chỉ cộng điểm cá nhân).<br>
             • Lộc chia đều theo tuần, dư dồn sang tuần sau — tuần nào cũng có lộc.
           </div>
-          <div style="font-size:11.5px;color:var(--ink-60);line-height:1.45">⚡ Năng lượng tập thể, 🔥 chuỗi ngày săn, 🏅 huy hiệu: chỉ để cổ vũ, không kèm tiền.</div>
+          <div class="rule-prize-box">
+            <b>🌟 Danh hiệu Siêu săn sao</b><br>
+            • Ai cũng bắt đầu là <b>Thợ săn sao</b>. Đạt <b>160 điểm cộng cả 4 tuần</b> thì lên <b>Siêu săn sao</b>.<br>
+            • Tính ra mỗi tuần 40 điểm, khoảng 2 bài 5 sao: ai làm đều cũng đạt được.<br>
+            • Tên bạn có 🌟 trên Bảng vinh danh.
+          </div>
+          <div style="font-size:11.5px;color:var(--ink-60);line-height:1.45">⚡ Năng lượng tập thể, 🔥 chuỗi ngày săn, 🏅 huy hiệu, 🌟 danh hiệu: chỉ để cổ vũ, không kèm tiền.</div>
         </div>
 
         <!-- 4. Luật chơi đẹp -->
@@ -2972,6 +2982,7 @@ button {
           <div>
             <div id="prof-user-name" style="font-size:20px;font-weight:800">Thợ săn Sao</div>
             <div id="prof-user-sub" style="font-size:12.5px;color:rgba(255,255,255,0.74);margin-top:2px">Thợ săn sao · Hà Nội</div>
+            <div id="prof-title-next" style="font-size:11.5px;color:#FFE08A;margin-top:3px;white-space:nowrap;display:none"></div>
             <div style="margin-top:6px"><span class="cloud-pill" id="cloud-mode-pill">🧪 Chế độ Demo cục bộ</span></div>
           </div>
         </div>
@@ -3768,6 +3779,16 @@ button {
     checkProgressEvents();
   }
 
+  // Danh hiệu "Siêu săn sao": tổng điểm 4 tuần đạt mốc (= chỉ tiêu 40 điểm/tuần x 4). Chỉ để cổ vũ, không kèm tiền.
+  // Tính trực tiếp theo điểm hiện tại: bài bị Google gỡ làm điểm tụt dưới mốc thì trở lại "Thợ săn sao".
+  const SUPER_HUNTER_POINTS = 160;
+  function isSuperHunter(hunterId) {
+    return getMonthlyTotalScore(hunterId) >= SUPER_HUNTER_POINTS;
+  }
+  function amSuperHunter() {
+    return state.user.role !== "admin" && isSuperHunter(getMeRow(getCurrentCampaignWeek()).id);
+  }
+
   const BADGES = [
     { key: "first", icon: "🌱", name: "Khai màn", desc: "Nộp bài đầu tiên", test: s => s.submitted >= 1 },
     { key: "approved", icon: "✅", name: "Chuẩn bài", desc: "1 bài được duyệt", test: s => s.approved >= 1 },
@@ -3936,6 +3957,7 @@ button {
       if (energy >= half) st.energy[ek].half = 1;
       if (energy >= eMax) st.energy[ek].full = 1;
       if (ms.allDone) st.daily[today].allDone = 1;
+      if (amSuperHunter()) st.superHunter = 1;
       st.seeded = true;
       fxSave(uid, st);
       return;
@@ -3973,6 +3995,11 @@ button {
       st.freshBadge = b.key;
       events.push([b.icon, `Mở khóa huy hiệu “${b.name}”`, `${b.desc} · xem ở tab Của tôi`, { confetti: true, gold: true }]);
     });
+
+    if (!st.superHunter && amSuperHunter()) {
+      st.superHunter = 1;
+      events.push(["🌟", "Bạn đã thành Siêu săn sao!", `Đạt ${SUPER_HUNTER_POINTS} điểm cộng cả 4 tuần · tên bạn có 🌟 trên Bảng vinh danh`, { confetti: true, gold: true, count: 160 }]);
+    }
 
     if (energy >= eMax && !st.energy[ek].full) {
       st.energy[ek].full = 1; st.energy[ek].half = 1;
@@ -4318,6 +4345,8 @@ button {
     });
 
     document.getElementById("home-user-name").textContent = state.user.name;
+    const greetTitle = document.getElementById("home-greet-title");
+    if (greetTitle) greetTitle.textContent = amSuperHunter() ? "Xin chào Siêu săn sao" : "Xin chào thợ săn Sao Edulife";
     const myMonthlyScore = getMonthlyTotalScore(me.id);
     const calcTickets = getMyRemainingSpins(myMonthlyScore);
     state.user.tickets = calcTickets;
@@ -5315,6 +5344,7 @@ button {
       fireKeepers[p.branch] = p;
     });
     const isKeeper = p => Boolean(p && fireKeepers[p.branch] && fireKeepers[p.branch].id === p.id);
+    const superMark = p => (p && p.role !== "admin" && isSuperHunter(p.id) ? "🌟 " : "");
     const keeperCard = selectedLbBranch !== "Tất cả" ? "" : `
       <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#FFF7E0;box-shadow:none;border:1px solid rgba(255,159,28,0.35)">
         <b style="font-size:13.5px;color:#9A5200">🔥 Người giữ lửa · ${wkName}</b>
@@ -5326,6 +5356,7 @@ button {
           </div>`;
         }).join("")}
         <div style="font-size:11px;color:var(--ink-60)">Người góp nhiều điểm nhất của mỗi cơ sở · vinh danh, không kèm tiền.</div>
+        <div style="font-size:11px;color:var(--ink-60)">🌟 = <b>Siêu săn sao</b>, đã đạt ${SUPER_HUNTER_POINTS} điểm cộng cả 4 tuần.</div>
       </div>`;
 
     const podiumEl = document.getElementById("lb-podium");
@@ -5342,7 +5373,7 @@ button {
         <div class="podium-col">
           ${avHtml}
           <div class="podium-name">${isKeeper(person) ? "🔥 " : ""}${esc(person.name)}${person.isMe ? " (Bạn)" : ""}</div>
-          <div class="podium-branch">${esc(bLabel(person.branch))}</div>
+          <div class="podium-branch">${superMark(person)}${esc(bLabel(person.branch))}</div>
           <div class="podium-block ${cls}">
             <b style="font-size:${isFirst ? 22 : 17}px;line-height:1">${rank}</b>
             <span style="font-size:11.5px;font-weight:700;margin-top:2px;color:${isFirst ? "var(--ink)" : "var(--g1)"}" class="tabular">${person.score} điểm</span>
@@ -5401,7 +5432,7 @@ button {
             <b style="width:18px;font-size:13px;color:var(--ink-60)" class="tabular">${rank}</b>
             <span class="avatar-badge" style="background:${p.color}">${esc(p.initials)}</span>
             <div style="min-width:0">
-              <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isKeeper(p) ? "🔥 " : ""}${esc(p.name)}${p.isMe ? " · Bạn" : ""}</div>
+              <div style="font-weight:700;font-size:13.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis">${isKeeper(p) ? "🔥 " : ""}${superMark(p)}${esc(p.name)}${p.isMe ? " · Bạn" : ""}</div>
               <div style="font-size:11.5px;color:var(--ink-60)">${esc(bLabel(p.branch))} · ${p.gold} bài vàng</div>
             </div>
           </div>
@@ -5612,7 +5643,14 @@ button {
     const me = getMeRow(profWk);
     document.getElementById("prof-user-name").textContent = state.user.name;
     document.getElementById("prof-user-av").textContent = getInitials(state.user.name);
-    document.getElementById("prof-user-sub").textContent = `${state.user.role === "admin" ? "Admin BTC" : "Thợ săn sao"} · ${bLabel(state.user.branch)}`;
+    document.getElementById("prof-user-sub").textContent = `${state.user.role === "admin" ? "Admin BTC" : (amSuperHunter() ? "🌟 Siêu săn sao" : "Thợ săn sao")} · ${bLabel(state.user.branch)}`;
+    const titleNext = document.getElementById("prof-title-next");
+    if (titleNext) {
+      const needPts = SUPER_HUNTER_POINTS - getMonthlyTotalScore(me.id);
+      const showNext = state.user.role !== "admin" && needPts > 0;
+      titleNext.style.display = showNext ? "block" : "none";
+      titleNext.textContent = showNext ? `Còn ${needPts} điểm → Siêu săn sao` : "";
+    }
     const cloudPill = document.getElementById("cloud-mode-pill");
     if (cloudPill) {
       cloudPill.textContent = isCloudMode ? "☁️ Đã kết nối Supabase" : "🧪 Chế độ Demo cục bộ";
