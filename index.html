@@ -2676,7 +2676,7 @@ button {
             <div class="rule-hero-tile"><b>🚩 Cờ thi đua</b><span>Đội dẫn đầu mỗi tuần, kèm quỹ chăm sóc đội</span></div>
             <div class="rule-hero-tile"><b>🧋 Ly cảm ơn</b><span>BTC mời 1 ly cho mỗi Review vàng</span></div>
             <div class="rule-hero-tile"><b style="font-size:12.5px;letter-spacing:-0.02em;white-space:nowrap">🎡 Vòng lộc may mắn</b><span>Cứ 30 điểm 1 lượt, lộc nhỏ 10k–100k</span></div>
-            <div class="rule-hero-tile"><b>🔥 Người giữ lửa</b><span>Vinh danh người góp nhiều nhất mỗi đội</span></div>
+            <div class="rule-hero-tile"><b>🔥 Người giữ lửa</b><span>Vinh danh cá nhân + quà bất ngờ, mỗi đội 1 người</span></div>
           </div>
         </div>
 
@@ -2779,9 +2779,9 @@ button {
             </div>
             <div class="row-between" style="padding:8px 10px;border-radius:11px;background:var(--mint);gap:8px">
               <span>🔥 <b>Người giữ lửa</b><br><span style="font-size:11.5px;color:var(--ink-60)">Người góp nhiều điểm nhất của mỗi đội, mỗi tuần</span></span>
-              <b style="white-space:nowrap">Vinh danh</b>
+              <b style="white-space:nowrap;text-align:right">Vinh danh cá nhân<br>+ quà bất ngờ 🎁</b>
             </div>
-            <div style="font-size:11.5px;color:var(--ink-60);text-align:right;padding:0 4px">Tổng ngân sách ghi nhận: tối đa <b class="tabular js-budget-max">4.100.000đ</b></div>
+            <div style="font-size:11.5px;color:var(--ink-60);text-align:right;padding:0 4px">Tổng ngân sách ghi nhận: tối đa <b class="tabular js-budget-max">4.100.000đ</b>, chưa tính quà bất ngờ</div>
           </div>
           <div style="font-size:12.5px;line-height:1.45">👉 <b>Mỗi bài 5 sao là một phần sao của cơ sở: cộng điểm cho bạn, cho cả nhà, và đưa bạn gần lượt quay tiếp theo.</b></div>
           <div class="rule-prize-box">
@@ -5330,7 +5330,7 @@ button {
       list = list.filter(x => x.unit === selectedLbBranch);
     }
 
-    // 🔥 Người giữ lửa: người nhiều điểm nhất của từng đội (chỉ vinh danh, không kèm tiền)
+    // 🔥 Người giữ lửa: người nhiều điểm nhất của từng đội (vinh danh cá nhân + quà bất ngờ mỗi tuần)
     const fireKeepers = {};
     getWeekDataset(selectedWeek).forEach(p => {
       if (!teamByKey(p.unit) || !((p.score || 0) > 0) || fireKeepers[p.unit]) return;
@@ -5340,7 +5340,7 @@ button {
     const superMark = p => (p && inContest(p) && isSuperHunter(p.id) ? "🌟 " : "");
     const keeperCard = selectedLbBranch !== "Tất cả" ? "" : `
       <div class="card" style="padding:12px 14px;display:flex;flex-direction:column;gap:6px;background:#FFF7E0;box-shadow:none;border:1px solid rgba(255,159,28,0.35)">
-        <b style="font-size:13.5px;color:#9A5200">🔥 Người giữ lửa · ${wkName}</b>
+        <div class="row-between"><b style="font-size:13.5px;color:#9A5200">🔥 Người giữ lửa · ${wkName}</b>${selectedWeek === 0 ? "" : `<span style="font-size:12px;font-weight:700;color:#9A5200">🎁 Quà bất ngờ</span>`}</div>
         ${TEAMS.map(t => {
           const k = fireKeepers[t.key];
           return `<div class="row-between" style="font-size:12.5px;gap:8px">
@@ -6033,56 +6033,70 @@ button {
     modalContent.querySelectorAll("[data-chg-type]").forEach(btn => btn.addEventListener("click", () => { newType = btn.dataset.chgType; paint(); }));
     paint();
     modalContent.querySelector("#chg-save").addEventListener("click", async () => {
-      const typeChanged = newType !== oldType;
-      if (typeChanged && oldType === "gold" && item.hotBonusStatus === "paid") {
-        showToast("⚠️ Bài này đã chi 50k trà sữa, không đổi sang loại khác được.");
-        return;
-      }
-      const { points, bonusK, outOfFund } = calcNew();
-      const oldPoints = item.points;
-      const wasApproved = item.status === "approved";
-      const backup = { len30: item.len30, reviewType: item.reviewType, hasPhoto: item.hasPhoto, isGold: item.isGold, points: item.points, bonusK: item.bonusK, hotBonusStatus: item.hotBonusStatus };
-      item.len30 = newLen;
-      item.reviewType = newType;
-      item.hasPhoto = newType === "photo";
-      item.isGold = newType === "gold";
-      item.points = points;
-      // Giữ nguyên suất trà sữa nếu không đổi loại (tránh bài vàng đang giữ suất bị báo hết suất)
-      if (typeChanged) {
-        item.bonusK = bonusK;
-        item.hotBonusStatus = newType === "gold" ? (outOfFund ? "out_of_fund" : "pending_pay") : "none";
-      }
+      const wasPending = item.status === "pending";
       closeModal();
-      if (isCloudMode && sb) {
-        const { error } = await sb.from("reviews").update({
-          len30: item.len30,
-          review_type: item.reviewType,
-          has_photo: item.hasPhoto,
-          is_gold: item.isGold,
-          points: item.points,
-          bonus_k: item.bonusK,
-          hot_bonus_status: item.hotBonusStatus
-        }).eq("id", item.id);
-        if (error) {
-          Object.assign(item, backup);
-          renderAll();
-          showToast("❌ Không lưu được thay đổi lên hệ thống: " + error.message);
-          return;
-        }
-        // Tải lại để điểm tuần của người nộp tính theo số mới (bài đã duyệt thì lưu luôn tổng điểm)
-        await syncFromSupabase();
-        if (wasApproved) await cloudUpdateProfileTotals(item.hunterId);
-      } else if (wasApproved && item.counted) {
-        const hunter = getHunterRowForItem(item);
-        if (hunter) {
-          hunter.score = Math.max(0, hunter.score + points - oldPoints);
-          hunter.gold = Math.max(0, (hunter.gold || 0) + (newType === "gold" ? 1 : 0) - (oldType === "gold" ? 1 : 0));
-        }
+      const ok = await saveReviewScore(item, newLen, newType);
+      // BTC đã tự chấm bài này: ẩn đề xuất của AI, lần quét sau không ghi đè
+      if (ok && wasPending && isCloudMode && sb && aiNotes[String(item.id)]) {
+        await sb.from("ai_suggestions").upsert({ review_id: String(item.id), hold: false, len30: newLen, review_type: newType, note: "BTC", updated_at: new Date().toISOString() }, { onConflict: "review_id" });
+        await syncAiNotes();
+        renderAdmin();
       }
-      saveState();
-      renderAll();
-      showToast(oldPoints === points ? `Đã lưu · ${points} điểm` : `Đã sửa điểm: ${oldPoints} → ${points}`);
     });
+  }
+
+  // Lưu loại bài + mốc 30 chữ + điểm của 1 bài (bài chờ duyệt hoặc đã duyệt). Trả về true nếu đã lưu.
+  async function saveReviewScore(item, newLen, newType) {
+    const oldType = ["normal", "photo", "gold"].includes(item.reviewType) ? item.reviewType : item.isGold ? "gold" : item.hasPhoto ? "photo" : "normal";
+    const typeChanged = newType !== oldType;
+    if (typeChanged && oldType === "gold" && item.hotBonusStatus === "paid") {
+      showToast("⚠️ Bài này đã chi 50k trà sữa, không đổi sang loại khác được.");
+      return false;
+    }
+    const { points, bonusK, outOfFund } = calcPoints(item.stars, newLen, newType, item.branch, true);
+    const oldPoints = item.points;
+    const wasApproved = item.status === "approved";
+    const backup = { len30: item.len30, reviewType: item.reviewType, hasPhoto: item.hasPhoto, isGold: item.isGold, points: item.points, bonusK: item.bonusK, hotBonusStatus: item.hotBonusStatus };
+    item.len30 = newLen;
+    item.reviewType = newType;
+    item.hasPhoto = newType === "photo";
+    item.isGold = newType === "gold";
+    item.points = points;
+    // Giữ nguyên suất trà sữa nếu không đổi loại (tránh bài vàng đang giữ suất bị báo hết suất)
+    if (typeChanged) {
+      item.bonusK = bonusK;
+      item.hotBonusStatus = newType === "gold" ? (outOfFund ? "out_of_fund" : "pending_pay") : "none";
+    }
+    if (isCloudMode && sb) {
+      const { error } = await sb.from("reviews").update({
+        len30: item.len30,
+        review_type: item.reviewType,
+        has_photo: item.hasPhoto,
+        is_gold: item.isGold,
+        points: item.points,
+        bonus_k: item.bonusK,
+        hot_bonus_status: item.hotBonusStatus
+      }).eq("id", item.id);
+      if (error) {
+        Object.assign(item, backup);
+        renderAll();
+        showToast("❌ Không lưu được thay đổi lên hệ thống: " + error.message);
+        return false;
+      }
+      // Tải lại để điểm tuần của người nộp tính theo số mới (bài đã duyệt thì lưu luôn tổng điểm)
+      await syncFromSupabase();
+      if (wasApproved) await cloudUpdateProfileTotals(item.hunterId);
+    } else if (wasApproved && item.counted) {
+      const hunter = getHunterRowForItem(item);
+      if (hunter) {
+        hunter.score = Math.max(0, hunter.score + points - oldPoints);
+        hunter.gold = Math.max(0, (hunter.gold || 0) + (newType === "gold" ? 1 : 0) - (oldType === "gold" ? 1 : 0));
+      }
+    }
+    saveState();
+    renderAll();
+    showToast(oldPoints === points ? `Đã lưu · ${points} điểm` : `Đã sửa điểm: ${oldPoints} → ${points}`);
+    return true;
   }
 
   function markReviewRemoved(id) {
@@ -6295,6 +6309,58 @@ button {
     showToast(`📥 Đã xuất Excel (${adminBranchFilter})!`);
   });
 
+  // AI đề xuất điểm trước cho BTC (bảng ai_suggestions, chỉ BTC đọc/ghi). AI chỉ gợi ý, BTC bấm mới duyệt.
+  let aiNotes = {};
+  function aiFor(item) {
+    const a = item && item.status === "pending" ? aiNotes[String(item.id)] : null;
+    if (!a || a.note === "BTC") return null;
+    const { points } = calcPoints(item.stars, a.len30, a.type, item.branch, true);
+    return { ...a, points, same: points === item.points && a.len30 === Boolean(item.len30) && a.type === item.reviewType };
+  }
+  function aiStripHtml(item) {
+    const a = aiFor(item);
+    if (!a) return "";
+    const look = a.hold ? ["#FDECEA", "var(--danger)"] : a.same ? ["var(--mint)", "var(--leaf)"] : ["#FFF6E5", "#9A5200"];
+    const head = a.hold ? "🤖 AI: khoan duyệt" : `🤖 AI đề xuất ${a.points} điểm`;
+    const side = a.hold ? "" : a.same ? "Khớp bài khai" : `Nhân sự khai ${item.points}`;
+    return `<div style="padding:9px 11px;border-radius:12px;background:${look[0]};font-size:12.5px;line-height:1.45">
+      <div class="row-between" style="gap:8px"><b style="color:${look[1]}">${head}</b><span style="font-size:11.5px;font-weight:700;color:${look[1]};white-space:nowrap">${side}</span></div>
+      <div style="color:var(--ink-80)">${esc(a.note)}</div>
+    </div>`;
+  }
+  async function syncAiNotes() {
+    if (!isCloudMode || !sb || state.user.role !== "admin") { aiNotes = {}; return; }
+    const { data, error } = await sb.from("ai_suggestions").select("*");
+    if (error) { aiNotes = {}; return; } // chưa tạo bảng thì app chạy như cũ
+    aiNotes = {};
+    (data || []).forEach(x => { aiNotes[String(x.review_id)] = { hold: !!x.hold, len30: !!x.len30, type: x.review_type || "normal", note: x.note || "" }; });
+  }
+  // Lượt AI quét gọi hàm này để ghi đề xuất. Server chỉ nhận từ tài khoản BTC; không đụng vào bài nộp.
+  window.sansaoAI = async rows => {
+    if (!isCloudMode || !sb || state.user.role !== "admin") return ["DỪNG: chưa đăng nhập bằng tài khoản BTC"];
+    const out = [];
+    for (const x of rows) {
+      const item = state.history.find(h => String(h.id) === String(x.id));
+      const old = aiNotes[String(x.id)];
+      if (!item || item.status !== "pending") { out.push("BỎ QUA " + x.id + ": không còn chờ duyệt"); continue; }
+      if (old && old.note === "BTC") { out.push("BỎ QUA " + item.customer + ": BTC đã tự sửa điểm"); continue; }
+      const { error } = await sb.from("ai_suggestions").upsert({ review_id: String(x.id), hold: !!x.hold, len30: !!x.len30, review_type: x.type || "normal", note: String(x.note || "").slice(0, 300), updated_at: new Date().toISOString() }, { onConflict: "review_id" });
+      out.push(error ? "LỖI " + item.customer + ": " + error.message : "ĐÃ GHI " + item.customer);
+    }
+    await syncAiNotes();
+    renderAdmin();
+    return out;
+  };
+  async function approveWithAI(id) {
+    const item = state.history.find(x => String(x.id) === String(id));
+    const a = aiFor(item);
+    if (a && !a.hold && !a.same) {
+      const ok = await saveReviewScore(item, a.len30, a.type);
+      if (!ok) return;
+    }
+    approveReview(id);
+  }
+
   function renderAdmin() {
     const pendingList = state.history.filter(x => x.status === "pending");
     const approvedList = state.history.filter(x => x.status === "approved");
@@ -6350,7 +6416,7 @@ button {
         if (item.hasPhoto) tags.push("Có ảnh");
         if (item.isGold) tags.push("🥇 Vàng");
         return `
-          <div class="card admin-review-card">
+          <div class="card admin-review-card" data-ai="${item.status !== "pending" || !aiNotes[String(item.id)] ? "" : aiNotes[String(item.id)].note === "BTC" ? "btc" : [aiNotes[String(item.id)].hold ? 1 : 0, aiNotes[String(item.id)].len30 ? 1 : 0, aiNotes[String(item.id)].type].join(":")}">
             <div class="row-between">
               <div>
                 <b style="font-size:14px">${esc(item.hunterName || "Thợ săn")}</b>
@@ -6367,8 +6433,9 @@ button {
             </div>
             ${item.rejectReason ? `<div style="font-size:12px;color:var(--danger);font-weight:700">Lý do: ${esc(item.rejectReason)}</div>` : ""}${item.status === "over_cap" ? `<div style="font-size:12px;color:#9A5200;font-weight:700">Vượt trần ${getDailyCap()} bài/ngày của cơ sở → 0 điểm</div>` : ""}
             ${item.status === "pending" ? `
-              <div class="admin-actions" style="grid-template-columns:1fr 1fr 1fr">
-                <button type="button" class="btn-approve" data-adm-approve="${item.id}">✓ Duyệt</button>
+              ${aiStripHtml(item)}
+              <div class="admin-actions" style="grid-template-columns:1.45fr 1.15fr .8fr">
+                <button type="button" class="btn-approve" data-adm-approve="${item.id}" style="white-space:nowrap${aiFor(item)?.hold ? ";background:var(--mint);color:var(--ink-60)" : ""}">✓ Duyệt${aiFor(item) && !aiFor(item).hold ? ` ${aiFor(item).points} điểm` : ""}</button>
                 <button type="button" class="btn-soft-amber" style="height:40px;padding:0 4px;white-space:nowrap" data-adm-type="${item.id}">🔄 Sửa điểm</button>
                 <button type="button" class="btn-reject" data-adm-reject="${item.id}">✕ Loại</button>
               </div>
@@ -6385,7 +6452,7 @@ button {
         `;
       }).join("");
 
-      listEl.querySelectorAll("[data-adm-approve]").forEach(b => b.addEventListener("click", () => approveReview(b.dataset.admApprove)));
+      listEl.querySelectorAll("[data-adm-approve]").forEach(b => b.addEventListener("click", () => { b.disabled = true; approveWithAI(b.dataset.admApprove).finally(() => { b.disabled = false; }); }));
       listEl.querySelectorAll("[data-adm-reject]").forEach(b => b.addEventListener("click", () => openRejectModal(b.dataset.admReject)));
       listEl.querySelectorAll("[data-adm-type]").forEach(b => b.addEventListener("click", () => openChangeTypeModal(b.dataset.admType)));
       listEl.querySelectorAll("[data-adm-remove]").forEach(b => b.addEventListener("click", () => markReviewRemoved(b.dataset.admRemove)));
@@ -6977,6 +7044,7 @@ button {
     buildCloudNotifications(uid);
     recomputeWeeklyHotBonus();
     applyRoleVisibility();
+    await syncAiNotes();
     renderAll();
   }
 
