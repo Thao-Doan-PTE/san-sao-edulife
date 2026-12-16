@@ -2732,7 +2732,7 @@ button {
           <div class="rule-score-row">
             <div style="font-size:12.5px">
               <b>📸 Có ảnh thực tế</b>
-              <div style="font-size:11px;color:var(--ink-60)">Ảnh lớp học hoặc công cụ học tập cùng Edulife</div>
+              <div style="font-size:11px;color:var(--ink-60)">Ảnh lớp học, cơ sở vật chất, công cụ học tập, hoặc chụp cùng đội ngũ Edulife</div>
             </div>
             <span class="rule-pts-pill">+5 điểm</span>
           </div>
@@ -4762,7 +4762,7 @@ button {
     });
 
     const rtypeHint = document.getElementById("rtype-hint");
-    rtypeHint.textContent = form.reviewType === "photo" ? "Ảnh lớp học hoặc công cụ học tập cùng Edulife."
+    rtypeHint.textContent = form.reviewType === "photo" ? "Ảnh lớp học, cơ sở vật chất, công cụ học tập, hoặc chụp cùng đội ngũ Edulife."
       : form.reviewType === "gold" ? "Ảnh học viên cầm bằng, hoặc chụp cùng màn hình kết quả. Đã che số CCCD, ngày sinh." : "";
     rtypeHint.style.display = rtypeHint.textContent ? "block" : "none";
 
@@ -5489,7 +5489,7 @@ button {
     { num: "1", title: "Mở link Google Maps cơ sở", desc: "Mở link bạn gửi bằng ứng dụng Google Maps (đã đăng nhập Gmail cá nhân).", tip: "Khách đăng lúc nào tiện, không cần đăng ngay tại cơ sở." },
     { num: "2", title: "Bấm “Viết bài đánh giá” và chọn số sao", desc: "Khách tự chọn số sao theo trải nghiệm thật.", tip: "Không xin 5 sao, không ép sao. Bài dưới 5 sao thì 0 điểm." },
     { num: "3", title: "Viết cảm nhận thật (từ 30 chữ)", desc: "Khoảng 2–3 câu kể trải nghiệm học của mình.", tip: "Từ 30 chữ được +5 điểm. Không gửi bài viết sẵn, không nhờ ghi tên nhân viên." },
-    { num: "4", title: "Thêm ảnh", desc: "Ảnh lớp học hoặc công cụ học tập cùng Edulife → +5 điểm. Ảnh học viên cầm bằng, hoặc chụp cùng màn hình kết quả → Review vàng +10 điểm.", tip: "Che số CCCD, ngày sinh. Tên trên ảnh khác tên Google thì che luôn tên." },
+    { num: "4", title: "Thêm ảnh", desc: "Ảnh lớp học, cơ sở vật chất, công cụ học tập, hoặc chụp cùng đội ngũ Edulife → +5 điểm. Ảnh học viên cầm bằng, hoặc chụp cùng màn hình kết quả → Review vàng +10 điểm.", tip: "Che số CCCD, ngày sinh. Tên trên ảnh khác tên Google thì che luôn tên." },
     { num: "5", title: "Bấm Đăng", desc: "Xong! Báo lại cho bạn để bạn chụp màn hình và lấy link trong 24 giờ.", tip: "", done: true }
   ];
 
@@ -5614,7 +5614,7 @@ button {
       `1. Mở link: ${m.url}\n` +
       `2. Bấm "Viết bài đánh giá" và chọn số sao theo trải nghiệm của mình\n` +
       `3. Viết vài câu kể trải nghiệm học của mình (không cần nhắc tên nhân viên ạ)\n` +
-      `4. Nếu tiện, thêm 1 ảnh của mình: lớp học, công cụ học tập cùng Edulife, hoặc ảnh anh/chị cầm chứng chỉ, chụp cùng màn hình kết quả (nhớ che số CCCD, ngày sinh; tên trên ảnh khác tên Google thì che luôn tên nhé)\n` +
+      `4. Nếu tiện, thêm 1 ảnh thật: lớp học, cơ sở, tài liệu học, chụp cùng đội ngũ Edulife, hoặc anh/chị cầm chứng chỉ, chụp cùng màn hình kết quả. Ảnh có chứng chỉ, kết quả thì che số CCCD, ngày sinh; tên khác tên Google thì che luôn tên nhé\n` +
       `5. Bấm Đăng\n` +
       `Anh/chị đăng lúc nào tiện cũng được ạ. Em cảm ơn anh/chị nhiều!`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
