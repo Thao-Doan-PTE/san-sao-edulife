@@ -2481,7 +2481,10 @@ button {
               <button type="button" class="type-radio-btn" data-rtype="photo"><span>📸 Ảnh thực tế</span><small>+5 điểm</small></button>
               <button type="button" class="type-radio-btn gold-opt" data-rtype="gold"><span>🥇 Review vàng</span><small>+10 điểm · 🧋 50k</small></button>
             </div>
-            <div id="rtype-hint" style="display:none;margin-top:9px;font-size:12px;line-height:1.45;color:var(--ink-80)"></div>
+            <div style="margin-top:10px;font-size:12px;line-height:1.45;color:var(--ink-80);display:flex;flex-direction:column;gap:5px">
+              <div><b style="color:var(--ink)">📸 Ảnh thực tế:</b> lớp học, cơ sở vật chất, công cụ học tập, hoặc chụp cùng đội ngũ Edulife.</div>
+              <div><b style="color:var(--ink)">🥇 Review vàng:</b> học viên cầm bằng, hoặc chụp cùng màn hình kết quả. Che số CCCD, ngày sinh.</div>
+            </div>
           </div>
         </div>
 
@@ -4760,11 +4763,6 @@ button {
     document.querySelectorAll("#review-type-radios .type-radio-btn").forEach(btn => {
       btn.classList.toggle("on", btn.dataset.rtype === form.reviewType);
     });
-
-    const rtypeHint = document.getElementById("rtype-hint");
-    rtypeHint.textContent = form.reviewType === "photo" ? "Ảnh lớp học, cơ sở vật chất, công cụ học tập, hoặc chụp cùng đội ngũ Edulife."
-      : form.reviewType === "gold" ? "Ảnh học viên cầm bằng, hoặc chụp cùng màn hình kết quả. Đã che số CCCD, ngày sinh." : "";
-    rtypeHint.style.display = rtypeHint.textContent ? "block" : "none";
 
     const wkInfo = getCurrentWeekHotBonusInfo();
     document.getElementById("gold-sub-hint").textContent = wkInfo.remaining > 0
