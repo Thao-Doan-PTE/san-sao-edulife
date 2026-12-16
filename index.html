@@ -1728,28 +1728,6 @@ button {
   color: var(--ink);
 }
 
-.pledge-box {
-  display: flex;
-  align-items: flex-start;
-  gap: 10px;
-  padding: 12px 14px;
-  border-radius: 16px;
-  background: #F6FBF2;
-  border: 1.5px solid rgba(56, 118, 29, 0.25);
-  font-size: 12.5px;
-  line-height: 1.45;
-  font-weight: 600;
-  cursor: pointer;
-}
-
-.pledge-box input {
-  width: 18px;
-  height: 18px;
-  margin-top: 2px;
-  accent-color: var(--leaf);
-  flex-shrink: 0;
-}
-
 .link-status {
   font-size: 11.5px;
   font-weight: 700;
@@ -2526,12 +2504,6 @@ button {
           </div>
         </div>
 
-        <!-- Mandatory Pledge -->
-        <label class="pledge-box">
-          <input type="checkbox" id="chk-pledge">
-          <span>Tôi xác nhận: <b>khách tự viết, tự đăng bằng máy của khách, không nhận quà, không được nhờ ghi tên nhân viên.</b></span>
-        </label>
-
         <!-- Mascot Reward Preview -->
         <div class="reward-banner">
           <img id="step2-mascot-img" class="mascot-img js-mascot" alt="Mascot" style="width:54px;height:54px;background:var(--mint);flex-shrink:0">
@@ -2719,7 +2691,7 @@ button {
           <div class="rule-section-title">🚀 1. Chơi thế nào? (4 bước)</div>
           <div class="rule-step-item">
             <span class="rule-step-num">1</span>
-            <div><b>Mời khách thật review:</b> Gửi link Maps của cơ sở kèm tin nhắn mẫu (nút <b>Copy mẫu</b> ở góc trên) cho học viên, cựu học viên, phụ huynh. Bạn bè, người thân <b>đã học hoặc trải nghiệm tại Edulife</b> cũng mời được. Khách <b>tự viết, tự đăng</b> bằng điện thoại của mình. <b>Đừng nhờ khách ghi tên bạn</b>: app tính điểm theo link bạn nộp.</div>
+            <div><b>Mời khách thật review:</b> Gửi link Maps của cơ sở kèm tin nhắn mẫu (nút <b>Copy mẫu</b> ở góc trên) cho học viên, cựu học viên, phụ huynh. Bạn bè, người thân <b>đã học hoặc trải nghiệm tại Edulife</b> cũng mời được. Khách <b>tự viết, tự đăng</b> bằng điện thoại của mình. App tính điểm theo link bạn nộp, không cần tên bạn trong bài.</div>
           </div>
           <div class="rule-step-item">
             <span class="rule-step-num">2</span>
@@ -2727,12 +2699,13 @@ button {
           </div>
           <div class="rule-step-item">
             <span class="rule-step-num">3</span>
-            <div><b>Nộp trong 24 giờ:</b> Bấm nút <b>+ Nộp bài</b> giữa thanh dưới → chọn cơ sở, dán link, nhập tên khách, chọn loại bài, tải ảnh, tick cam kết → Gửi.</div>
+            <div><b>Nộp trong 24 giờ:</b> Bấm nút <b>+ Nộp bài</b> giữa thanh dưới → chọn cơ sở, dán link, nhập tên khách, chọn loại bài, tải ảnh → Gửi.</div>
           </div>
           <div class="rule-step-item">
             <span class="rule-step-num">4</span>
             <div><b>BTC duyệt → nhận điểm:</b> Điểm vào Bảng vinh danh tuần, bài vàng được thêm <b>1 ly trà sữa/cafe 50k</b> (nếu còn suất tuần), cứ đủ <b>30 điểm</b> là có <b>1 lượt quay</b> ngay trên app.</div>
           </div>
+          <div class="rule-prize-box"><b>✅ Để bài dễ được duyệt:</b> khách tự viết, tự đăng bằng máy của khách, không nhận quà, không được nhờ ghi tên nhân viên.</div>
           <button type="button" class="btn-secondary" id="btn-rules-to-howto" style="margin-top:2px;font-size:12.5px">
             🗺️ Xem hướng dẫn chi tiết, cách lấy link & 4 link Maps →
           </button>
@@ -2868,7 +2841,7 @@ button {
             <div>📅 <b>Bài tính vào tuần bạn nộp</b> — hạn 23:59 Chủ nhật.</div>
             <div>🏢 <b>Mỗi cơ sở tối đa <span class="js-daily-cap">15</span> bài/ngày</b> — từ bài thứ <span class="js-daily-cap-next">16</span>: 0 điểm.</div>
             <div>🔗 <b>1 link = 1 người</b> — ai nộp trước được tính. <b>1 khách</b> chỉ tính 1 lần/cơ sở.</div>
-            <div>🙋 <b>Khách thật tự viết</b> — không viết hộ, không nhờ ghi tên nhân viên.</div>
+            <div>🙋 <b>Khách thật tự viết</b> — không viết hộ.</div>
             <div>⏱️ <b>2 review cùng cơ sở cách nhau 20 phút</b>, tránh đăng dồn.</div>
             <div>❌ <b>Vi phạm:</b> dưới 5 chữ, copy bài khác, tặng quà đổi review → <b>lần 2 khóa tài khoản</b>.</div>
             <div>🚫 <b>Loại, không tính lỗi:</b> quá 24 giờ, ảnh mờ, trùng link hoặc trùng khách.</div>
@@ -4941,11 +4914,6 @@ button {
       showToast("⚠️ Cần ảnh chụp bài review.");
       return false;
     }
-    const pledge = document.getElementById("chk-pledge");
-    if (pledge && !pledge.checked) {
-      showToast("⚠️ Tick ô xác nhận khách tự viết, tự đăng.");
-      return false;
-    }
     return true;
   }
 
@@ -5126,8 +5094,6 @@ button {
       state.unreadNotifs += 1;
     }
     saveState();
-    const pledgeBox = document.getElementById("chk-pledge");
-    if (pledgeBox) pledgeBox.checked = false;
     setWizardStep(1);
 
     renderAll();
