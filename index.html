@@ -2835,7 +2835,7 @@ button {
             • Tính ra mỗi tuần 40 điểm, khoảng 2 bài 5 sao: ai làm đều cũng đạt được.<br>
             • Tên bạn có 🌟 trên Bảng vinh danh.
           </div>
-          <div style="font-size:11.5px;color:var(--ink-60);line-height:1.45">⚡ Năng lượng tập thể, 🔥 chuỗi ngày săn, 🏅 huy hiệu, 🌟 danh hiệu: chỉ để cổ vũ, không kèm tiền.</div>
+          <div style="font-size:11.5px;color:var(--ink-60);line-height:1.45">⚡ Mục tiêu chung <span class="js-energy-max">150</span> bài/tuần của cả 4 cơ sở, 🔥 chuỗi ngày săn, 🏅 huy hiệu, 🌟 danh hiệu: chỉ để cổ vũ, không kèm tiền.</div>
         </div>
 
         <!-- 4. Luật chơi đẹp -->
@@ -3058,7 +3058,7 @@ button {
         </div>
         <div class="p-stat">
           <b class="tabular" id="adm-stat-energy">92/150</b>
-          <span>Năng lượng</span>
+          <span>Mục tiêu tuần</span>
         </div>
       </div>
 
@@ -3134,7 +3134,7 @@ button {
 
           <div class="row-between">
             <div>
-              <b style="font-size:13.5px">⚡ Năng lượng tập thể tuần này</b>
+              <b style="font-size:13.5px">⚡ Mục tiêu chung tuần này</b>
               <div style="font-size:11.5px;color:var(--ink-60)">Tự đếm review đã duyệt · tự về 0 mỗi tuần</div>
             </div>
             <b class="tabular" style="min-width:60px;text-align:right;color:var(--leaf)" id="adm-energy-val">0/150</b>
@@ -3142,7 +3142,7 @@ button {
         </div>
 
         <div class="card">
-          <div style="font-weight:800;font-size:14px;margin-bottom:8px">⚡ Năng lượng tập thể theo tuần (chỉ để cổ vũ)</div>
+          <div style="font-weight:800;font-size:14px;margin-bottom:8px">⚡ Mục tiêu chung theo tuần (chỉ để cổ vũ)</div>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:13px" id="adm-milestone-status"></div>
         </div>
       </div>
@@ -3965,10 +3965,10 @@ button {
 
     if (energy >= eMax && !st.energy[ek].full) {
       st.energy[ek].full = 1; st.energy[ek].half = 1;
-      events.push(["🔥", "Năng lượng tập thể đã VỀ ĐÍCH!", `${energy}/${eMax} bài tuần ${curWk} · cả đội tuyệt vời!`, { confetti: true, count: 160 }]);
+      events.push(["🔥", "Mục tiêu chung cả tuần đã VỀ ĐÍCH!", `${energy}/${eMax} bài tuần ${curWk} · cả đội tuyệt vời!`, { confetti: true, count: 160 }]);
     } else if (energy >= half && !st.energy[ek].half) {
       st.energy[ek].half = 1;
-      events.push(["⚡", "Năng lượng tập thể qua nửa chặng!", `${energy}/${eMax} bài · cùng tiếp sức về đích nào!`, { confetti: true, count: 70 }]);
+      events.push(["⚡", "Mục tiêu chung cả tuần qua nửa chặng!", `${energy}/${eMax} bài · cùng tiếp sức về đích nào!`, { confetti: true, count: 70 }]);
     }
 
     if (ms.allDone && !st.daily[today].allDone) {
@@ -4370,7 +4370,7 @@ button {
     const pct = Math.min(100, (curE / maxE) * 100);
     document.getElementById("energy-title").textContent = scope === "branch"
       ? `📅 Suất nộp hôm nay · ${bLabel(myBranch)}`
-      : `⚡ Năng lượng tập thể · Tuần ${getCurrentCampaignWeek()}`;
+      : `⚡ Mục tiêu chung cả tuần ${getCurrentCampaignWeek()}`;
     document.getElementById("energy-count").textContent = `${curE}/${scope === "branch" ? bMax : maxE} bài`;
     document.getElementById("energy-fill").style.width = pct.toFixed(1) + "%";
     if (scope === "branch") {
@@ -4552,20 +4552,29 @@ button {
         <div style="margin-top:8px">
           <div class="row-between" style="font-size:12.5px">
             <b>${bLabel(b)}${b === state.user.branch ? " (Của bạn)" : ""}</b>
-            <span class="tabular" style="font-weight:700;color:var(--leaf)">${val}/${bMax}</span>
+            <span class="tabular"><b style="color:var(--leaf)">${val}/${bMax}</b> · ${val >= bMax ? "hết suất" : `còn ${bMax - val}`}</span>
           </div>
           <div class="branch-race-bar" style="margin-top:4px"><div class="branch-race-fill" style="width:${pct.toFixed(0)}%"></div></div>
         </div>
       `;
     }).join("");
+    const wk = getCurrentCampaignWeek();
+    const wkDone = getWeeklyEnergy();
+    const wkPct = Math.min(100, (wkDone / state.energyMax) * 100);
     openModal(`
       <div class="row-between" style="margin-bottom:10px">
-        <b style="font-size:16px">📅 Suất nộp & ⚡ Năng lượng</b>
+        <b style="font-size:16px">Tiến độ review</b>
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
       </div>
-      <div class="card" style="background:var(--mint-light);box-shadow:none;padding:12px">
-        <div class="row-between" style="font-size:13px"><b>⚡ Năng lượng tập thể · Tuần ${getCurrentCampaignWeek()}</b><b style="color:var(--leaf)">${getWeeklyEnergy()}/${state.energyMax} bài</b></div><div style="font-size:11px;color:var(--ink-60);margin-top:2px">Mỗi review hợp lệ nạp +1 năng lượng · cùng nhau tiếp sức cho cả nhà</div><div style="font-size:11.5px;font-weight:800;margin-top:10px">📅 Suất nộp hôm nay (mỗi cơ sở ${bMax} bài, bài thứ ${bMax + 1} trở đi: 0 điểm)</div>
+      <div class="card" style="background:var(--mint-light);box-shadow:none;padding:13px">
+        <b style="font-size:14px">📅 Trần mỗi ngày: ${bMax} bài/cơ sở</b>
+        <div style="font-size:12px;line-height:1.45;color:var(--ink-80);margin-top:3px">Bài thứ ${bMax + 1} trở đi trong ngày: 0 điểm. Sang ngày mới lại có đủ ${bMax} suất.</div>
         ${branchRows}
+      </div>
+      <div class="card" style="background:#FFF6E5;box-shadow:none;padding:13px;margin-top:12px">
+        <div class="row-between" style="font-size:14px;gap:8px"><b>⚡ Mục tiêu cả tuần ${wk}: ${state.energyMax} bài</b><b class="tabular" style="color:#9A5200;white-space:nowrap">${wkDone}/${state.energyMax}</b></div>
+        <div style="font-size:12px;line-height:1.45;color:var(--ink-80);margin-top:3px">Bài đã duyệt của cả 4 cơ sở cộng lại. Chỉ để cổ vũ, vượt ${state.energyMax} vẫn tính điểm.</div>
+        <div class="branch-race-bar" style="margin-top:8px;background:rgba(154,82,0,0.14)"><div class="branch-race-fill" style="width:${wkPct.toFixed(0)}%;background:#FF9F1C"></div></div>
       </div>
       <button class="btn-primary" style="margin-top:14px" onclick="document.getElementById('modal-backdrop').classList.remove('open')">Đóng</button>
     `);
@@ -5492,6 +5501,7 @@ button {
     // Số liệu luật lấy theo cấu hình BTC (không viết cứng)
     document.querySelectorAll(".js-gold-max").forEach(el => { el.textContent = state.goldMax; });
     document.querySelectorAll(".js-daily-cap").forEach(el => { el.textContent = getDailyCap(); });
+    document.querySelectorAll(".js-energy-max").forEach(el => { el.textContent = state.energyMax || 150; });
     document.querySelectorAll(".js-daily-cap-next").forEach(el => { el.textContent = getDailyCap() + 1; });
 
     const stepsEl = document.getElementById("guide-steps-list");
