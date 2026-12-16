@@ -2501,7 +2501,7 @@ button {
             <div class="type-radio-grid" id="review-type-radios">
               <button type="button" class="type-radio-btn on" data-rtype="normal"><span>Không ảnh</span><small>+0 điểm</small></button>
               <button type="button" class="type-radio-btn" data-rtype="photo"><span>📸 Ảnh thực tế</span><small>+5 điểm</small></button>
-              <button type="button" class="type-radio-btn gold-opt" data-rtype="gold"><span>🥇 Chứng chỉ</span><small>+10 điểm · 🧋 50k</small></button>
+              <button type="button" class="type-radio-btn gold-opt" data-rtype="gold"><span>🥇 Review vàng</span><small>+10 điểm · 🧋 50k</small></button>
             </div>
             <div id="rtype-hint" style="display:none;margin-top:9px;font-size:12px;line-height:1.45;color:var(--ink-80)"></div>
           </div>
@@ -2766,14 +2766,14 @@ button {
           <div class="rule-score-row gold-row">
             <div style="font-size:12.5px">
               <b>🥇 Review vàng</b>
-              <div style="font-size:11px;color:#8A4B00">Ảnh bảng điểm hoặc chứng chỉ của chính khách, đã che thông tin cá nhân</div>
+              <div style="font-size:11px;color:#8A4B00">Ảnh học viên cầm bằng, hoặc chụp cùng màn hình kết quả</div>
             </div>
             <span class="rule-pts-pill gold">+10 điểm</span>
           </div>
           <div class="rule-example">
             <b>💡 Ví dụ:</b><br>
             • 5 sao + viết 3 câu + ảnh lớp học = 10 + 5 + 5 = <b>20 điểm</b><br>
-            • 5 sao + viết 3 câu + ảnh chứng chỉ VSTEP = 10 + 5 + 10 = <b>25 điểm</b> 🔥<br>
+            • 5 sao + viết 3 câu + ảnh cầm chứng chỉ VSTEP = 10 + 5 + 10 = <b>25 điểm</b> 🔥<br>
             • 4 sao trở xuống = <b>0 điểm</b> (dù viết dài, có ảnh)
           </div>
           <div style="font-size:11.8px;color:var(--ink-60);line-height:1.5">
@@ -2839,7 +2839,7 @@ button {
           </div>
           <div class="rule-prize-box gold">
             <b>🧋 Ly cảm ơn — BTC mời 1 ly trà sữa/cafe (50k) mỗi Review vàng</b><br>
-            • <b>Review vàng</b> = 5 sao + ảnh bảng điểm hoặc chứng chỉ <b>của chính khách</b>.<br>
+            • <b>Review vàng</b> = 5 sao + ảnh <b>học viên cầm bằng</b>, hoặc <b>chụp cùng màn hình kết quả</b>.<br>
             • <b><span class="js-gold-max">5</span> suất/tuần</b> chung cả 5 đội — <b>ai nộp trước lấy trước</b>; suất thừa dồn sang tuần sau.<br>
             • Hết suất: vẫn <b>+10 điểm</b>, ly cảm ơn tuần đó đã mời hết. Xem suất còn lại ở Trang chủ.<br>
             • BTC chuyển <b>50k</b> để bạn tự chọn món.
@@ -4548,14 +4548,14 @@ button {
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
       </div>
       <div class="rule-prize-box gold" style="font-size:13.5px">
-        <b>5 sao + ảnh bảng điểm hoặc chứng chỉ của chính khách</b>
+        <b>5 sao + ảnh học viên cầm bằng, hoặc chụp cùng màn hình kết quả</b>
         <div style="margin-top:4px">Được <b>+10 điểm</b> (thay cho +5 của ảnh thường) và <b>1 ly trà sữa/cafe 50k</b> nếu còn suất.</div>
       </div>
       <b style="display:block;font-size:13.5px;margin:14px 0 2px">Xem ảnh trước khi khách đăng</b>
       <div style="font-size:13.5px;line-height:1.5;color:var(--ink-80)">
         <div class="gg-line"><span>1.</span><span><b>Số CCCD, ngày sinh:</b> luôn che.</span></div>
         <div class="gg-line"><span>2.</span><span><b>Tên trên ảnh khác tên Google:</b> che tên. Trùng thì để.</span></div>
-        <div class="gg-line"><span>3.</span><span><b>Ảnh mượn, ảnh ghép, ảnh mờ:</b> không dùng.</span></div>
+        <div class="gg-line"><span>3.</span><span><b>Chỉ chụp tờ bằng, ảnh mượn, ảnh ghép:</b> không tính Review vàng.</span></div>
       </div>
       <div class="card" style="margin-top:14px;background:var(--mint-light);box-shadow:none">
         <div class="row-between"><span style="font-size:13px;font-weight:600">🧋 Suất trà sữa Tuần ${suat.week}</span><b>Còn ${suat.remaining}/${suat.quota}</b></div>
@@ -4790,7 +4790,7 @@ button {
 
     const rtypeHint = document.getElementById("rtype-hint");
     rtypeHint.textContent = form.reviewType === "photo" ? "Ảnh lớp học hoặc công cụ học tập cùng Edulife."
-      : form.reviewType === "gold" ? "Ảnh bảng điểm hoặc chứng chỉ của chính khách, đã che thông tin cá nhân." : "";
+      : form.reviewType === "gold" ? "Ảnh học viên cầm bằng, hoặc chụp cùng màn hình kết quả. Đã che số CCCD, ngày sinh." : "";
     rtypeHint.style.display = rtypeHint.textContent ? "block" : "none";
 
     const wkInfo = getCurrentWeekHotBonusInfo();
@@ -5523,7 +5523,7 @@ button {
     { num: "1", title: "Mở link Google Maps cơ sở", desc: "Mở link bạn gửi bằng ứng dụng Google Maps (đã đăng nhập Gmail cá nhân).", tip: "Khách đăng lúc nào tiện, không cần đăng ngay tại cơ sở." },
     { num: "2", title: "Bấm “Viết bài đánh giá” và chọn số sao", desc: "Khách tự chọn số sao theo trải nghiệm thật.", tip: "Không xin 5 sao, không ép sao. Bài dưới 5 sao thì 0 điểm." },
     { num: "3", title: "Viết cảm nhận thật (từ 30 chữ)", desc: "Khoảng 2–3 câu kể trải nghiệm học của mình.", tip: "Từ 30 chữ được +5 điểm. Không gửi bài viết sẵn, không nhờ ghi tên nhân viên." },
-    { num: "4", title: "Thêm ảnh", desc: "Ảnh lớp học hoặc công cụ học tập cùng Edulife → +5 điểm. Ảnh bảng điểm, chứng chỉ của chính khách → Review vàng +10 điểm.", tip: "Che số CCCD, ngày sinh. Tên trên ảnh khác tên Google thì che luôn tên." },
+    { num: "4", title: "Thêm ảnh", desc: "Ảnh lớp học hoặc công cụ học tập cùng Edulife → +5 điểm. Ảnh học viên cầm bằng, hoặc chụp cùng màn hình kết quả → Review vàng +10 điểm.", tip: "Che số CCCD, ngày sinh. Tên trên ảnh khác tên Google thì che luôn tên." },
     { num: "5", title: "Bấm Đăng", desc: "Xong! Báo lại cho bạn để bạn chụp màn hình và lấy link trong 24 giờ.", tip: "", done: true }
   ];
 
@@ -5648,7 +5648,7 @@ button {
       `1. Mở link: ${m.url}\n` +
       `2. Bấm "Viết bài đánh giá" và chọn số sao theo trải nghiệm của mình\n` +
       `3. Viết vài câu kể trải nghiệm học của mình (không cần nhắc tên nhân viên ạ)\n` +
-      `4. Nếu tiện, thêm 1 ảnh của mình: lớp học, công cụ học tập cùng Edulife, hoặc bảng điểm, chứng chỉ (nhớ che số CCCD, ngày sinh; tên trên ảnh khác tên Google thì che luôn tên nhé)\n` +
+      `4. Nếu tiện, thêm 1 ảnh của mình: lớp học, công cụ học tập cùng Edulife, hoặc ảnh anh/chị cầm chứng chỉ, chụp cùng màn hình kết quả (nhớ che số CCCD, ngày sinh; tên trên ảnh khác tên Google thì che luôn tên nhé)\n` +
       `5. Bấm Đăng\n` +
       `Anh/chị đăng lúc nào tiện cũng được ạ. Em cảm ơn anh/chị nhiều!`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
@@ -6033,7 +6033,7 @@ button {
     const opts = [
       { key: "normal", label: "Không ảnh", sub: "+0 điểm" },
       { key: "photo", label: "📸 Ảnh thực tế", sub: "+5 điểm" },
-      { key: "gold", label: "🥇 Chứng chỉ", sub: "+10 điểm · 🧋 50k" }
+      { key: "gold", label: "🥇 Review vàng", sub: "+10 điểm · 🧋 50k" }
     ];
     const oldType = opts.some(o => o.key === item.reviewType) ? item.reviewType : item.isGold ? "gold" : item.hasPhoto ? "photo" : "normal";
     let newType = oldType;
