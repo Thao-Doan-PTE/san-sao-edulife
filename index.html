@@ -1897,6 +1897,12 @@ button {
   color: var(--ink);
 }
 
+.gg-line {
+  display: flex;
+  gap: 7px;
+  margin-top: 4px;
+}
+
 .rule-step-num {
   width: 24px;
   height: 24px;
@@ -2520,7 +2526,7 @@ button {
         <!-- Mandatory Pledge -->
         <label class="pledge-box">
           <input type="checkbox" id="chk-pledge">
-          <span>Tôi xác nhận: <b>khách tự viết, tự đăng bằng máy của khách, không nhận quà để review.</b></span>
+          <span>Tôi xác nhận: <b>khách tự viết, tự đăng bằng máy của khách, không nhận quà, không được nhờ ghi tên nhân viên.</b></span>
         </label>
 
         <!-- Mascot Reward Preview -->
@@ -2650,16 +2656,27 @@ button {
         <div class="row-center" style="gap:10px;margin-bottom:10px">
           <img id="guide-warn-mascot" class="mascot-img js-mascot" alt="Lưu ý" style="width:48px;height:48px;flex-shrink:0">
           <div>
-            <b style="font-size:14px;color:#9A5200">⚠️ 5 điều để Google KHÔNG ẩn review</b>
-            <div style="font-size:11.5px;color:#7A4400;font-weight:600;margin-top:2px">Bài bị ẩn trong 7 ngày sẽ bị trừ điểm!</div>
+            <b style="font-size:14px;color:#9A5200">⚠️ 3 điều Google xét ở mỗi review</b>
+            <div style="font-size:11.5px;color:#7A4400;font-weight:600;margin-top:2px">Bài bị gỡ trong 7 ngày sẽ bị trừ điểm!</div>
           </div>
         </div>
         <div style="display:flex;flex-direction:column;gap:8px;font-size:12.5px;line-height:1.5;color:var(--ink)">
-          <div><b>📶 Dùng 4G/5G, không dùng Wi-Fi cơ sở:</b> nhiều khách đăng liên tiếp từ cùng 1 mạng dễ bị Google coi là spam.</div>
-          <div><b>✍️ Khách tự viết bằng lời của mình:</b> không gửi một đoạn văn mẫu giống nhau cho nhiều khách.</div>
-          <div><b>📧 Dùng Gmail cá nhân khách vẫn dùng hằng ngày:</b> không lập Gmail mới để đánh giá dồn dập.</div>
-          <div><b>⏱️ Giãn cách 20 phút</b> giữa 2 review cùng cơ sở.</div>
-          <div><b>🙈 Che thông tin cá nhân trên ảnh bảng điểm, chứng chỉ:</b> tên trên ảnh trùng tên Google thì để, khác thì che tên. Luôn che số CCCD, ngày sinh.</div>
+          <div style="padding:9px 11px;border-radius:12px;background:#fff">
+            <b>1. 👤 Người đăng là khách thật</b>
+            <div class="gg-line"><span>✅</span><span>Tự đăng bằng máy và Gmail đang dùng, lúc nào tiện.</span></div>
+            <div class="gg-line"><span>❌</span><span>Đăng hộ, lập Gmail mới, giục khách đăng ngay tại cơ sở.</span></div>
+          </div>
+          <div style="padding:9px 11px;border-radius:12px;background:#fff">
+            <b>2. ✍️ Nội dung là lời của khách</b>
+            <div class="gg-line"><span>✅</span><span>Tự chọn số sao, tự kể trải nghiệm của mình.</span></div>
+            <div class="gg-line"><span>❌</span><span>Gửi bài viết sẵn, <b>nhờ ghi tên nhân viên</b>, tặng quà đổi review.</span></div>
+          </div>
+          <div style="padding:9px 11px;border-radius:12px;background:#fff">
+            <b>3. 📷 Ảnh là của chính khách</b>
+            <div class="gg-line"><span>✅</span><span>Che số CCCD, ngày sinh. Tên trên ảnh <b>khác tên Google thì che luôn tên</b>.</span></div>
+            <div class="gg-line"><span>❌</span><span>Ảnh của người khác, ảnh mạng, ảnh ghép.</span></div>
+          </div>
+          <div>⏱️ 2 review cùng cơ sở đăng cách nhau <b>ít nhất 20 phút</b>.</div>
         </div>
       </div>
 
@@ -2699,7 +2716,7 @@ button {
           <div class="rule-section-title">🚀 1. Chơi thế nào? (4 bước)</div>
           <div class="rule-step-item">
             <span class="rule-step-num">1</span>
-            <div><b>Mời khách thật review:</b> Gửi link Maps của cơ sở kèm tin nhắn mẫu (nút <b>Copy mẫu</b> ở góc trên) cho học viên, cựu học viên, phụ huynh. Bạn bè, người thân <b>đã học hoặc trải nghiệm tại Edulife</b> cũng mời được. Khách <b>tự viết, tự đăng</b> bằng điện thoại của mình.</div>
+            <div><b>Mời khách thật review:</b> Gửi link Maps của cơ sở kèm tin nhắn mẫu (nút <b>Copy mẫu</b> ở góc trên) cho học viên, cựu học viên, phụ huynh. Bạn bè, người thân <b>đã học hoặc trải nghiệm tại Edulife</b> cũng mời được. Khách <b>tự viết, tự đăng</b> bằng điện thoại của mình. <b>Đừng nhờ khách ghi tên bạn</b>: app tính điểm theo link bạn nộp.</div>
           </div>
           <div class="rule-step-item">
             <span class="rule-step-num">2</span>
@@ -2746,7 +2763,7 @@ button {
           <div class="rule-score-row gold-row">
             <div style="font-size:12.5px">
               <b>🥇 Review vàng</b>
-              <div style="font-size:11px;color:#8A4B00">Ảnh bảng điểm / chứng chỉ / kết quả thi. Tên khác tên Google thì che tên</div>
+              <div style="font-size:11px;color:#8A4B00">Ảnh bảng điểm hoặc chứng chỉ của chính khách, đã che thông tin cá nhân</div>
             </div>
             <span class="rule-pts-pill gold">+10 điểm</span>
           </div>
@@ -2819,8 +2836,7 @@ button {
           </div>
           <div class="rule-prize-box gold">
             <b>🧋 Ly cảm ơn — BTC mời 1 ly trà sữa/cafe (50k) mỗi Review vàng</b><br>
-            • <b>Review vàng</b> = 5 sao + ảnh chứng chỉ hoặc bảng điểm.<br>
-            • Tên trên ảnh <b>khác tên Google thì che tên</b>. Luôn che số CCCD, ngày sinh.<br>
+            • <b>Review vàng</b> = 5 sao + ảnh bảng điểm hoặc chứng chỉ <b>của chính khách</b>.<br>
             • <b><span class="js-gold-max">5</span> suất/tuần</b> chung cả 5 đội — <b>ai nộp trước lấy trước</b>; suất thừa dồn sang tuần sau.<br>
             • Hết suất: vẫn <b>+10 điểm</b>, ly cảm ơn tuần đó đã mời hết. Xem suất còn lại ở Trang chủ.<br>
             • BTC chuyển <b>50k</b> để bạn tự chọn món.
@@ -2849,8 +2865,8 @@ button {
             <div>📅 <b>Bài tính vào tuần bạn nộp</b> — hạn 23:59 Chủ nhật.</div>
             <div>🏢 <b>Mỗi cơ sở tối đa <span class="js-daily-cap">15</span> bài/ngày</b> — từ bài thứ <span class="js-daily-cap-next">16</span>: 0 điểm.</div>
             <div>🔗 <b>1 link = 1 người</b> — ai nộp trước được tính. <b>1 khách</b> chỉ tính 1 lần/cơ sở.</div>
-            <div>🙋 <b>Khách thật tự viết</b> — không tự viết, không viết hộ.</div>
-            <div>⏱️ <b>2 review cách nhau 20 phút</b> để Google không lọc.</div>
+            <div>🙋 <b>Khách thật tự viết</b> — không viết hộ, không nhờ ghi tên nhân viên.</div>
+            <div>⏱️ <b>2 review cùng cơ sở cách nhau 20 phút</b>, tránh đăng dồn.</div>
             <div>❌ <b>Vi phạm:</b> dưới 5 chữ, copy bài khác, tặng quà đổi review → <b>lần 2 khóa tài khoản</b>.</div>
             <div>🚫 <b>Loại, không tính lỗi:</b> quá 24 giờ, ảnh mờ, trùng link hoặc trùng khách.</div>
             <div>🔍 <b>Google gỡ bài trong 7 ngày</b> → trừ điểm (và 50k trà sữa nếu đã nhận).</div>
@@ -2887,9 +2903,9 @@ button {
         <div class="card">
           <div class="row-between">
             <b style="font-size:14px">📍 Mẹo: bật định vị khi chụp ảnh</b>
-            <span style="font-size:11.5px;font-weight:700;color:var(--leaf)">Ảnh “thật” hơn với Google</span>
+            <span style="font-size:11.5px;font-weight:700;color:var(--leaf)">Không bắt buộc</span>
           </div>
-          <div style="font-size:12px;color:var(--ink-60);margin-top:4px">Ảnh có vị trí tại cơ sở giúp bài review hiển thị bền hơn (không bắt buộc).</div>
+          <div style="font-size:12px;color:var(--ink-60);margin-top:4px">Google khuyên dùng ảnh chụp ngay tại nơi được review.</div>
           <div class="chip-wrap" id="gps-os-tabs">
             <button class="chip on" data-os="ios">iPhone</button>
             <button class="chip" data-os="android">Android</button>
@@ -4522,21 +4538,27 @@ button {
   });
 
   document.getElementById("card-gold-rule").addEventListener("click", () => {
+    const suat = getCurrentWeekHotBonusInfo();
     openModal(`
       <div class="row-between" style="margin-bottom:12px">
-        <b style="font-size:16.5px">Quy định Review vàng</b>
+        <b style="font-size:16.5px">🥇 Review vàng</b>
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
       </div>
-      <p style="font-size:13.5px;line-height:1.55;color:var(--ink-80)">
-        Mỗi tuần <b>toàn hệ thống (cả 4 cơ sở) có ${state.goldMax} suất trà sữa/cafe cho Review vàng</b> (1 ly 50k/suất, suất dư tuần trước được cộng dồn sang tuần sau) cho bài vàng <b>nộp sớm nhất</b> (và được BTC duyệt). Hết suất vẫn được cộng đủ +10 điểm.<br>
-        <b>Review vàng</b> = review 5 sao kèm <b>ảnh bảng điểm / chứng chỉ / điểm thi</b> rõ nét (BTC duyệt cuối).<br>
-        Tên trên ảnh trùng tên Google thì để, <b>khác thì che tên</b>. Luôn che số CCCD, ngày sinh.<br>
-        Review vàng không cộng thêm +5 điểm “Có ảnh”.
-      </p>
-      <div class="card" style="margin-top:14px;background:var(--mint-light);box-shadow:none">
-        <div class="row-between"><span style="font-size:13px;font-weight:600">Đã dùng Tuần ${getCurrentWeekHotBonusInfo().week}</span><b>${getCurrentWeekHotBonusInfo().used} / ${getCurrentWeekHotBonusInfo().quota} suất</b></div>
+      <div class="rule-prize-box gold" style="font-size:13.5px">
+        <b>5 sao + ảnh bảng điểm hoặc chứng chỉ của chính khách</b>
+        <div style="margin-top:4px">Được <b>+10 điểm</b> (thay cho +5 của ảnh thường) và <b>1 ly trà sữa/cafe 50k</b> nếu còn suất.</div>
       </div>
-      <button class="btn-primary" style="margin-top:16px" onclick="document.getElementById('modal-backdrop').classList.remove('open')">Đóng</button>
+      <b style="display:block;font-size:13.5px;margin:14px 0 2px">Xem ảnh trước khi khách đăng</b>
+      <div style="font-size:13.5px;line-height:1.5;color:var(--ink-80)">
+        <div class="gg-line"><span>1.</span><span><b>Số CCCD, ngày sinh:</b> luôn che.</span></div>
+        <div class="gg-line"><span>2.</span><span><b>Tên trên ảnh khác tên Google:</b> che tên. Trùng thì để.</span></div>
+        <div class="gg-line"><span>3.</span><span><b>Ảnh mượn, ảnh ghép, ảnh mờ:</b> không dùng.</span></div>
+      </div>
+      <div class="card" style="margin-top:14px;background:var(--mint-light);box-shadow:none">
+        <div class="row-between"><span style="font-size:13px;font-weight:600">🧋 Suất trà sữa Tuần ${suat.week}</span><b>Còn ${suat.remaining}/${suat.quota}</b></div>
+        <div style="font-size:12.5px;line-height:1.5;color:var(--ink-80);margin-top:6px">Ai nộp trước được trước, tính theo giờ nộp. Hết suất vẫn đủ +10 điểm. Suất dư dồn sang tuần sau.</div>
+      </div>
+      <button class="btn-primary" style="margin-top:16px" onclick="document.getElementById('modal-backdrop').classList.remove('open')">Đã hiểu</button>
     `);
   });
 
@@ -5112,7 +5134,7 @@ button {
           ${overCap
             ? `Cơ sở ${bLabel(form.branch)} đã chạm trần ${getDailyCap()} review/ngày (ghi 0 điểm).`
             : points === 0
-            ? `Review dưới 5 sao nên <b>không được tính điểm</b>. Lần sau hãy mời những khách thật sự hài lòng nhé!`
+            ? `Review dưới 5 sao nên <b>không được tính điểm</b>. Bạn chuyển góp ý của khách cho cơ sở để mình làm tốt hơn nhé!`
             : `Đã gửi BTC duyệt (tạm tính <b style="color:var(--leaf)">+${points} điểm${bonusK ? " · 1 ly trà sữa/cafe 50k nếu còn suất khi duyệt" : ""}</b>). Điểm chính thức sẽ cộng ngay khi BTC bấm Duyệt!`}
         </p>
         ${overCap || points === 0 ? "" : (() => {
@@ -5490,10 +5512,10 @@ button {
 
   // Các bước KHÁCH làm trên Google Maps (hiển thị thẳng, không cần bấm mở)
   const GUIDE_STEPS = [
-    { num: "1", title: "Mở link Google Maps cơ sở", desc: "Mở link bạn gửi bằng ứng dụng Google Maps (đã đăng nhập Gmail cá nhân).", tip: "Dùng 4G/5G, không dùng Wi-Fi của cơ sở." },
-    { num: "2", title: "Bấm “Viết bài đánh giá” và chọn số sao", desc: "Khách tự chọn số sao theo trải nghiệm thật.", tip: "Chỉ 5 sao mới được tính điểm, nhưng tuyệt đối không ép khách." },
-    { num: "3", title: "Viết cảm nhận thật (từ 30 chữ)", desc: "Khoảng 2–3 câu về giảng viên, lộ trình, tài liệu, tư vấn viên hoặc kết quả thi.", tip: "Từ 30 chữ được +5 điểm. Mỗi khách viết theo cách của mình." },
-    { num: "4", title: "Thêm ảnh", desc: "Ảnh tại lớp/cơ sở → +5 điểm. Ảnh bảng điểm, chứng chỉ → Review vàng +10 điểm.", tip: "Tên trên ảnh khác tên Google thì che tên. Luôn che số CCCD, ngày sinh." },
+    { num: "1", title: "Mở link Google Maps cơ sở", desc: "Mở link bạn gửi bằng ứng dụng Google Maps (đã đăng nhập Gmail cá nhân).", tip: "Khách đăng lúc nào tiện, không cần đăng ngay tại cơ sở." },
+    { num: "2", title: "Bấm “Viết bài đánh giá” và chọn số sao", desc: "Khách tự chọn số sao theo trải nghiệm thật.", tip: "Không xin 5 sao, không ép sao. Bài dưới 5 sao thì 0 điểm." },
+    { num: "3", title: "Viết cảm nhận thật (từ 30 chữ)", desc: "Khoảng 2–3 câu kể trải nghiệm học của mình.", tip: "Từ 30 chữ được +5 điểm. Không gửi bài viết sẵn, không nhờ ghi tên nhân viên." },
+    { num: "4", title: "Thêm ảnh", desc: "Ảnh tại lớp/cơ sở → +5 điểm. Ảnh bảng điểm, chứng chỉ của chính khách → Review vàng +10 điểm.", tip: "Che số CCCD, ngày sinh. Tên trên ảnh khác tên Google thì che luôn tên." },
     { num: "5", title: "Bấm Đăng", desc: "Xong! Báo lại cho bạn để bạn chụp màn hình và lấy link trong 24 giờ.", tip: "", done: true }
   ];
 
@@ -5614,13 +5636,13 @@ button {
     const b = state.user.branch || "Hà Nội";
     const m = BRANCH_MAPS[b] || BRANCH_MAPS["Hà Nội"];
     trackMapShare(b);
-    const sample = `Em chào anh/chị ạ. Nếu anh/chị thấy hài lòng khi học tại Edulife ${bLabel(b)}, anh/chị giúp em 1 đánh giá trên Google Maps nhé, chỉ mất khoảng 2 phút ạ:\n` +
+    const sample = `Em chào anh/chị ạ. Cảm ơn anh/chị đã đồng hành cùng Edulife ${bLabel(b)}. Anh/chị cho em xin 1 đánh giá thật trên Google Maps nhé, chỉ mất khoảng 2 phút ạ:\n` +
       `1. Mở link: ${m.url}\n` +
       `2. Bấm "Viết bài đánh giá" và chọn số sao theo trải nghiệm của mình\n` +
-      `3. Viết vài câu cảm nhận thật (về thầy cô, lộ trình, tài liệu hoặc kết quả thi)\n` +
-      `4. Thêm 1 ảnh tại lớp/cơ sở — nếu có bảng điểm hoặc chứng chỉ thì càng tuyệt ạ (anh/chị nhớ che số CCCD, ngày sinh; tên trên ảnh khác tên Google thì che luôn tên nhé)\n` +
+      `3. Viết vài câu kể trải nghiệm học của mình (không cần nhắc tên nhân viên ạ)\n` +
+      `4. Nếu tiện, thêm 1 ảnh của mình: ảnh tại lớp, hoặc bảng điểm, chứng chỉ (che số CCCD, ngày sinh; tên trên ảnh khác tên Google thì che luôn tên nhé)\n` +
       `5. Bấm Đăng\n` +
-      `(Nếu đang ở trung tâm, anh/chị dùng 4G giúp em để bài không bị lỗi nhé.) Em cảm ơn anh/chị nhiều ạ!`;
+      `Anh/chị đăng lúc nào tiện cũng được ạ. Em cảm ơn anh/chị nhiều!`;
     if (navigator.clipboard && navigator.clipboard.writeText) {
       navigator.clipboard.writeText(sample).then(() => showToast("Đã copy! Dán vào Zalo gửi khách nhé 🔥")).catch(() => showToast("Chưa copy được, thử lại giúp mình nhé!"));
     } else {
