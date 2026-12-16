@@ -2480,8 +2480,8 @@ button {
           <div class="toggle-row">
             <span>📝 Nội dung từ 30 chữ</span>
             <div class="row-center" style="gap:10px">
-              <b id="pts-len" style="color:var(--leaf)">+5</b>
-              <button type="button" class="toggle-switch on" id="tog-len" aria-pressed="true"></button>
+              <b id="pts-len" style="color:var(--ink-40)">+5</b>
+              <button type="button" class="toggle-switch" id="tog-len" aria-pressed="false" aria-label="Nội dung từ 30 chữ"></button>
             </div>
           </div>
 
@@ -3471,7 +3471,7 @@ button {
     hoursAgo: 2,
     mapLink: "",
     stars: 5,
-    len30: true,
+    len30: false, // mặc định tắt: trước đây bật sẵn nên bài ngắn vẫn được +5
     reviewType: "normal", // "normal" | "photo" | "gold" — mặc định Không ảnh, người nộp tự chọn đúng loại
     proofDataUrl: null,
     proofName: ""
@@ -4606,7 +4606,7 @@ button {
   });
 
   // ==================== SUBMIT WIZARD (BRIEF MVP) ====================
-  // ignoreCap = true khi BTC đổi loại 1 bài ĐÃ nộp (bài đó đã nằm trong trần ngày, không được tính là vượt trần lần nữa)
+  // ignoreCap = true khi BTC sửa điểm 1 bài ĐÃ nộp (bài đó đã nằm trong trần ngày, không được tính là vượt trần lần nữa)
   function calcPoints(starsVal, len30Val, rtypeVal, branchVal, ignoreCap) {
     const s = starsVal ?? form.stars;
     const l30 = len30Val ?? form.len30;
@@ -4752,6 +4752,7 @@ button {
     }
 
     document.getElementById("tog-len").classList.toggle("on", form.len30);
+    document.getElementById("tog-len").setAttribute("aria-pressed", String(form.len30));
     document.getElementById("pts-len").style.color = form.len30 ? "var(--leaf)" : "var(--ink-40)";
 
     document.querySelectorAll("#review-type-radios .type-radio-btn").forEach(btn => {
@@ -4776,7 +4777,7 @@ button {
     document.getElementById("sum-customer").textContent = form.customer || "—";
     document.getElementById("sum-stars").textContent = `${form.stars} sao`;
     const typeText = form.reviewType === "gold" ? "Review vàng +10" : form.reviewType === "photo" ? "Ảnh thực tế +5" : "Không ảnh";
-    document.getElementById("sum-criteria").textContent = (form.len30 ? "Từ 30 chữ +5 · " : "") + typeText;
+    document.getElementById("sum-criteria").textContent = (form.len30 ? "Từ 30 chữ +5 · " : "Dưới 30 chữ · ") + typeText;
     document.getElementById("sum-proof").textContent = form.proofDataUrl ? "Đã có ✓" : "Chưa có ảnh";
     document.getElementById("sum-proof").style.color = form.proofDataUrl ? "var(--leaf)" : "var(--danger)";
     document.getElementById("sum-reward").textContent = rewardTxt;
@@ -5056,6 +5057,8 @@ button {
     }
 
     // Clear form inputs for next submission
+    form.len30 = false;
+    form.reviewType = "normal";
     form.customer = "";
     form.mapLink = "";
     form.proofDataUrl = null;
@@ -5994,52 +5997,93 @@ button {
     const item = state.history.find(x => String(x.id) === String(id));
     if (!item) return;
     const opts = [
-      { key: "normal", label: "Không ảnh (Thường)", extra: 0 },
-      { key: "photo", label: "📸 Có ảnh (+5 điểm)", extra: 5 },
-      { key: "gold", label: "🥇 Review vàng (+10 điểm · 50k)", extra: 10 }
+      { key: "normal", label: "Không ảnh", sub: "+0 điểm" },
+      { key: "photo", label: "📸 Ảnh thực tế", sub: "+5 điểm" },
+      { key: "gold", label: "🥇 Chứng chỉ", sub: "+10 điểm · 🧋 50k" }
     ];
+    const oldType = opts.some(o => o.key === item.reviewType) ? item.reviewType : item.isGold ? "gold" : item.hasPhoto ? "photo" : "normal";
+    let newType = oldType;
+    let newLen = Boolean(item.len30);
     openModal(`
       <div class="row-between" style="margin-bottom:12px">
-        <b style="font-size:16px">Đổi loại bài · ${esc(item.customer)}</b>
+        <b style="font-size:16px">Sửa điểm · ${esc(item.customer)}</b>
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
       </div>
-      <div style="display:flex;flex-direction:column;gap:8px">
-        ${opts.map(o => `<button type="button" class="btn-secondary" data-chg-type="${o.key}">${o.label}${item.reviewType === o.key ? " ✓ (hiện tại)" : ""}</button>`).join("")}
+      <div class="toggle-row">
+        <span>📝 Nội dung từ 30 chữ</span>
+        <div class="row-center" style="gap:10px">
+          <b id="chg-len-pts">+5</b>
+          <button type="button" class="toggle-switch" id="chg-len" aria-label="Nội dung từ 30 chữ"></button>
+        </div>
       </div>
+      <div class="type-radio-grid" style="margin-top:10px">
+        ${opts.map(o => `<button type="button" class="type-radio-btn ${o.key === "gold" ? "gold-opt" : ""}" data-chg-type="${o.key}"><span>${o.label}</span><small>${o.sub}</small></button>`).join("")}
+      </div>
+      <button type="button" class="btn-primary" style="margin-top:14px" id="chg-save"></button>
     `);
-    modalContent.querySelectorAll("[data-chg-type]").forEach(btn => {
-      btn.addEventListener("click", async () => {
-        const newType = btn.dataset.chgType;
-        const backup = { reviewType: item.reviewType, hasPhoto: item.hasPhoto, isGold: item.isGold, points: item.points, bonusK: item.bonusK, hotBonusStatus: item.hotBonusStatus };
-        item.reviewType = newType;
-        item.hasPhoto = newType === "photo";
-        item.isGold = newType === "gold";
-        // ignoreCap: bài đã nộp nằm trong trần ngày rồi, đổi loại KHÔNG được tính là vượt trần
-        const { points, bonusK, outOfFund } = calcPoints(item.stars, item.len30, newType, item.branch, true);
-        item.points = points;
+    // ignoreCap: bài đã nộp nằm trong trần ngày rồi, sửa điểm KHÔNG được tính là vượt trần
+    const calcNew = () => calcPoints(item.stars, newLen, newType, item.branch, true);
+    const paint = () => {
+      const tog = modalContent.querySelector("#chg-len");
+      tog.classList.toggle("on", newLen);
+      tog.setAttribute("aria-pressed", String(newLen));
+      modalContent.querySelector("#chg-len-pts").style.color = newLen ? "var(--leaf)" : "var(--ink-40)";
+      modalContent.querySelectorAll("[data-chg-type]").forEach(b => b.classList.toggle("on", b.dataset.chgType === newType));
+      modalContent.querySelector("#chg-save").textContent = `Lưu · ${calcNew().points} điểm`;
+    };
+    modalContent.querySelector("#chg-len").addEventListener("click", () => { newLen = !newLen; paint(); });
+    modalContent.querySelectorAll("[data-chg-type]").forEach(btn => btn.addEventListener("click", () => { newType = btn.dataset.chgType; paint(); }));
+    paint();
+    modalContent.querySelector("#chg-save").addEventListener("click", async () => {
+      const typeChanged = newType !== oldType;
+      if (typeChanged && oldType === "gold" && item.hotBonusStatus === "paid") {
+        showToast("⚠️ Bài này đã chi 50k trà sữa, không đổi sang loại khác được.");
+        return;
+      }
+      const { points, bonusK, outOfFund } = calcNew();
+      const oldPoints = item.points;
+      const wasApproved = item.status === "approved";
+      const backup = { len30: item.len30, reviewType: item.reviewType, hasPhoto: item.hasPhoto, isGold: item.isGold, points: item.points, bonusK: item.bonusK, hotBonusStatus: item.hotBonusStatus };
+      item.len30 = newLen;
+      item.reviewType = newType;
+      item.hasPhoto = newType === "photo";
+      item.isGold = newType === "gold";
+      item.points = points;
+      // Giữ nguyên suất trà sữa nếu không đổi loại (tránh bài vàng đang giữ suất bị báo hết suất)
+      if (typeChanged) {
         item.bonusK = bonusK;
         item.hotBonusStatus = newType === "gold" ? (outOfFund ? "out_of_fund" : "pending_pay") : "none";
-        closeModal();
-        if (isCloudMode && sb) {
-          const { error } = await sb.from("reviews").update({
-            review_type: item.reviewType,
-            has_photo: item.hasPhoto,
-            is_gold: item.isGold,
-            points: item.points,
-            bonus_k: item.bonusK,
-            hot_bonus_status: item.hotBonusStatus
-          }).eq("id", item.id);
-          if (error) {
-            Object.assign(item, backup);
-            renderAll();
-            showToast("❌ Không lưu được thay đổi lên hệ thống: " + error.message);
-            return;
-          }
+      }
+      closeModal();
+      if (isCloudMode && sb) {
+        const { error } = await sb.from("reviews").update({
+          len30: item.len30,
+          review_type: item.reviewType,
+          has_photo: item.hasPhoto,
+          is_gold: item.isGold,
+          points: item.points,
+          bonus_k: item.bonusK,
+          hot_bonus_status: item.hotBonusStatus
+        }).eq("id", item.id);
+        if (error) {
+          Object.assign(item, backup);
+          renderAll();
+          showToast("❌ Không lưu được thay đổi lên hệ thống: " + error.message);
+          return;
         }
-        saveState();
-        renderAll();
-        showToast(`Đã đổi loại thành ${newType === "gold" ? "Review vàng" : newType === "photo" ? "Có ảnh" : "Thường"} (+${points}đ)`);
-      });
+        // Tải lại để điểm tuần của người nộp tính theo số mới (bài đã duyệt thì lưu luôn tổng điểm)
+        await syncFromSupabase();
+        if (wasApproved) await cloudUpdateProfileTotals(item.hunterId);
+      } else if (wasApproved && item.counted) {
+        const hunter = getHunterRowForItem(item);
+        if (hunter) {
+          hunter.score = Math.max(0, hunter.score + points - oldPoints);
+          hunter.gold = Math.max(0, (hunter.gold || 0) + (newType === "gold" ? 1 : 0) - (oldType === "gold" ? 1 : 0));
+        }
+      }
+      saveState();
+      renderAll();
+      showToast(oldPoints === points ? `Đã lưu · ${points} điểm` : `Đã sửa điểm: ${oldPoints} → ${points}`);
     });
   }
 
@@ -6304,7 +6348,7 @@ button {
     } else {
       listEl.innerHTML = filtered.map(item => {
         const tags = [];
-        if (item.len30) tags.push("≥30 chữ");
+        tags.push(item.len30 ? "≥30 chữ" : "Dưới 30 chữ");
         if (item.hasPhoto) tags.push("Có ảnh");
         if (item.isGold) tags.push("🥇 Vàng");
         return `
@@ -6327,13 +6371,16 @@ button {
             ${item.status === "pending" ? `
               <div class="admin-actions" style="grid-template-columns:1fr 1fr 1fr">
                 <button type="button" class="btn-approve" data-adm-approve="${item.id}">✓ Duyệt</button>
-                <button type="button" class="btn-soft-amber" data-adm-type="${item.id}">🔄 Đổi loại</button>
+                <button type="button" class="btn-soft-amber" style="height:40px;padding:0 4px;white-space:nowrap" data-adm-type="${item.id}">🔄 Sửa điểm</button>
                 <button type="button" class="btn-reject" data-adm-reject="${item.id}">✕ Loại</button>
               </div>
             ` : item.status === "approved" ? `
               <div class="row-between" style="margin-top:2px">
                 <span style="font-size:11.5px;color:var(--leaf);font-weight:700">✓ Đã tính điểm</span>
-                <button type="button" class="btn-reject" style="height:32px;padding:0 10px;font-size:11.5px" data-adm-remove="${item.id}">🗑️ Bị gỡ (KT 7 ngày)</button>
+                <span class="row-center" style="gap:8px">
+                  <button type="button" class="btn-soft-amber" style="height:32px" data-adm-type="${item.id}">🔄 Sửa điểm</button>
+                  <button type="button" class="btn-reject" style="height:32px;padding:0 10px;font-size:11.5px" data-adm-remove="${item.id}">🗑️ Bị gỡ</button>
+                </span>
               </div>
             ` : ""}
           </div>
