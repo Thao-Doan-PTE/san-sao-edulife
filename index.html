@@ -4095,6 +4095,7 @@ button {
     return getWeekNumberForDate(Date.now());
   }
 
+  const NO_SLOT_NOTE = "BTC bỏ suất";
   function recomputeWeeklyHotBonus() {
     const baseQuota = state.goldMax || 5;
     const summary = {};
@@ -6080,7 +6081,8 @@ button {
         is_gold: item.isGold,
         points: item.points,
         bonus_k: item.bonusK,
-        hot_bonus_status: item.noSlot ? "no_slot" : item.hotBonusStatus
+        hot_bonus_status: item.hotBonusStatus,
+        ...(backup.noSlot && !item.noSlot ? { hot_bonus_paid_by: null } : {})
       }).eq("id", item.id);
       if (error) {
         Object.assign(item, backup);
@@ -6132,13 +6134,14 @@ button {
   }
 
   // BTC bỏ suất 50k của 1 bài vàng (bài giữ nguyên điểm, suất chuyển cho bài nộp kế tiếp) hoặc trả suất lại
+  // Lưu trên server: hot_bonus_status = out_of_fund + ghi chú NO_SLOT_NOTE ở hot_bonus_paid_by (cột trạng thái chỉ nhận các giá trị có sẵn)
   async function setNoSlot(id, off) {
     const item = state.history.find(x => String(x.id) === String(id));
     if (!item || item.status !== "approved" || item.hotBonusStatus === "paid") return;
     recomputeWeeklyHotBonus();
     const hadSlot = new Set(state.history.filter(x => x.status === "approved" && x.hotBonusStatus === "pending_pay").map(x => x.id));
     if (isCloudMode && sb) {
-      const { error } = await sb.from("reviews").update({ hot_bonus_status: off ? "no_slot" : "pending_pay", bonus_k: off ? 0 : 50 }).eq("id", item.id);
+      const { error } = await sb.from("reviews").update({ hot_bonus_status: off ? "out_of_fund" : "pending_pay", hot_bonus_paid_by: off ? NO_SLOT_NOTE : null, bonus_k: off ? 0 : 50 }).eq("id", item.id);
       if (error) { showToast("❌ Không lưu được: " + error.message); return; }
     }
     item.noSlot = off;
@@ -7032,8 +7035,8 @@ button {
         hasPhoto: r.has_photo,
         isGold: r.is_gold,
         reviewType: r.review_type || (r.is_gold ? "gold" : (r.has_photo ? "photo" : "normal")),
-        noSlot: r.hot_bonus_status === "no_slot",
-        hotBonusStatus: r.hot_bonus_status === "no_slot" ? "out_of_fund" : r.hot_bonus_status || (r.is_gold ? "pending_pay" : "none"),
+        noSlot: r.hot_bonus_status === "out_of_fund" && r.hot_bonus_paid_by === NO_SLOT_NOTE,
+        hotBonusStatus: r.hot_bonus_status || (r.is_gold ? "pending_pay" : "none"),
         hotBonusPaidAt: r.hot_bonus_paid_at ? new Date(r.hot_bonus_paid_at).toLocaleDateString("vi-VN") : "",
         weekNum: getWeekNumberForDate(ts),
         submittedAtMs: ts,
