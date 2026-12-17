@@ -4099,10 +4099,12 @@ button {
     const baseQuota = state.goldMax || 5;
     const summary = {};
     let carryover = 0;
+    // Bài BTC bấm "Bỏ suất": vẫn là Review vàng đủ điểm, chỉ không tính vào 5 suất 50k của tuần
+    state.history.forEach(x => { if (x.noSlot && x.status === "approved" && isGoldReview(x)) { x.hotBonusStatus = "out_of_fund"; x.bonusK = 0; } });
     for (let w = 1; w <= 4; w++) {
       const quota = baseQuota + carryover;
       const weekGolds = state.history
-        .filter(x => x.status === "approved" && isGoldReview(x) && (x.weekNum || 1) === w)
+        .filter(x => x.status === "approved" && isGoldReview(x) && !x.noSlot && (x.weekNum || 1) === w)
         .sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0));
       let used = 0;
       weekGolds.forEach(item => {
@@ -6058,7 +6060,7 @@ button {
     const { points, bonusK, outOfFund } = calcPoints(item.stars, newLen, newType, item.branch, true);
     const oldPoints = item.points;
     const wasApproved = item.status === "approved";
-    const backup = { len30: item.len30, reviewType: item.reviewType, hasPhoto: item.hasPhoto, isGold: item.isGold, points: item.points, bonusK: item.bonusK, hotBonusStatus: item.hotBonusStatus };
+    const backup = { len30: item.len30, reviewType: item.reviewType, hasPhoto: item.hasPhoto, isGold: item.isGold, points: item.points, bonusK: item.bonusK, hotBonusStatus: item.hotBonusStatus, noSlot: item.noSlot };
     item.len30 = newLen;
     item.reviewType = newType;
     item.hasPhoto = newType === "photo";
@@ -6066,6 +6068,7 @@ button {
     item.points = points;
     // Giữ nguyên suất trà sữa nếu không đổi loại (tránh bài vàng đang giữ suất bị báo hết suất)
     if (typeChanged) {
+      item.noSlot = false;
       item.bonusK = bonusK;
       item.hotBonusStatus = newType === "gold" ? (outOfFund ? "out_of_fund" : "pending_pay") : "none";
     }
@@ -6077,7 +6080,7 @@ button {
         is_gold: item.isGold,
         points: item.points,
         bonus_k: item.bonusK,
-        hot_bonus_status: item.hotBonusStatus
+        hot_bonus_status: item.noSlot ? "no_slot" : item.hotBonusStatus
       }).eq("id", item.id);
       if (error) {
         Object.assign(item, backup);
@@ -6126,6 +6129,25 @@ button {
     cloudRejectReview(item, item.rejectReason, "removed");
     renderAll();
     showToast(`🗑️ Đã đánh dấu Bị gỡ, trừ ${item.points} điểm.` + (nextUp ? ` Suất 50k chuyển cho ${nextUp.hunterName} (khách ${nextUp.customer}).` : ""), nextUp ? 6000 : 2400);
+  }
+
+  // BTC bỏ suất 50k của 1 bài vàng (bài giữ nguyên điểm, suất chuyển cho bài nộp kế tiếp) hoặc trả suất lại
+  async function setNoSlot(id, off) {
+    const item = state.history.find(x => String(x.id) === String(id));
+    if (!item || item.status !== "approved" || item.hotBonusStatus === "paid") return;
+    recomputeWeeklyHotBonus();
+    const hadSlot = new Set(state.history.filter(x => x.status === "approved" && x.hotBonusStatus === "pending_pay").map(x => x.id));
+    if (isCloudMode && sb) {
+      const { error } = await sb.from("reviews").update({ hot_bonus_status: off ? "no_slot" : "pending_pay", bonus_k: off ? 0 : 50 }).eq("id", item.id);
+      if (error) { showToast("❌ Không lưu được: " + error.message); return; }
+    }
+    item.noSlot = off;
+    item.hotBonusStatus = off ? "out_of_fund" : "pending_pay";
+    recomputeWeeklyHotBonus();
+    const nextUp = state.history.find(x => x.status === "approved" && x.hotBonusStatus === "pending_pay" && !hadSlot.has(x.id));
+    saveState();
+    renderAll();
+    showToast(!off ? `Đã trả suất cho bài ${item.customer}, xếp lại theo giờ nộp.` : `Đã bỏ suất, bài vẫn ${item.points} điểm.` + (nextUp ? ` Suất 50k chuyển cho ${nextUp.hunterName} (khách ${nextUp.customer}).` : ""), 5000);
   }
 
   async function markHotBonusPaid(id) {
@@ -6525,7 +6547,7 @@ button {
           <div class="card" style="display:flex;flex-direction:column;gap:8px">
             <div class="row-between">
               <div><b>${esc(item.hunterName || "Thợ săn")}</b> <span style="font-size:12px;color:var(--ink-60)">· ${esc(bLabel(item.branch))} · Tuần ${item.weekNum || 1}</span></div>
-              <b style="color:${item.hotBonusStatus === "out_of_fund" ? "var(--ink-40)" : "#9A5200"};white-space:nowrap">${item.hotBonusStatus === "out_of_fund" ? "Hết suất" : "50.000đ"}</b>
+              <b style="color:${item.hotBonusStatus === "out_of_fund" ? "var(--ink-40)" : "#9A5200"};white-space:nowrap">${item.noSlot ? "Không suất" : item.hotBonusStatus === "out_of_fund" ? "Hết suất" : "50.000đ"}</b>
             </div>
             <div class="row-between" style="font-size:12px;color:var(--ink-60);align-items:flex-start">
               <span>Khách: <b>${esc(item.customer)}</b> · ${esc(item.timeLabel)}</span>
@@ -6534,6 +6556,7 @@ button {
             <div class="row-center" style="gap:14px">
               ${safeUrl(item.mapLink) ? `<a class="text-link" href="${esc(safeUrl(item.mapLink))}" target="_blank" rel="noopener">🔗 Link Maps</a>` : `<span style="font-size:11px;color:var(--danger)">Thiếu link</span>`}
               <button type="button" class="text-link" data-bonus-proof="${item.id}">🖼️ Xem ảnh</button>
+              ${item.status === "approved" && item.noSlot ? `<button type="button" class="text-link" data-bonus-slot="${item.id}" data-off="0">🧋 Trả suất</button>` : item.hotBonusStatus === "pending_pay" ? `<button type="button" class="text-link" data-bonus-slot="${item.id}" data-off="1">🧋 Bỏ suất</button>` : ""}
             </div>
             <div class="row-between" style="gap:8px">
               ${item.hotBonusStatus === "paid"
@@ -6541,7 +6564,7 @@ button {
                 : item.hotBonusStatus === "need_deduct"
                   ? `<span class="status-badge rejected">⚠️ Cần trừ 50k (Bài bị gỡ)</span>`
                   : item.hotBonusStatus === "out_of_fund"
-                    ? `<span class="status-badge pending">Hết suất Tuần ${item.weekNum || 1}, vẫn đủ điểm</span>`
+                    ? `<span class="status-badge pending">${item.noSlot ? "BTC bỏ suất" : `Hết suất Tuần ${item.weekNum || 1}`}, vẫn đủ điểm</span>`
                     : `<span class="status-badge pending">Chờ chi 50k</span>`
               }
               <span class="row-center" style="gap:8px">
@@ -6553,6 +6576,7 @@ button {
         `).join("") + wheelSectionHtml;
         bonusListEl.querySelectorAll("[data-pay-bonus]").forEach(b => b.addEventListener("click", () => markHotBonusPaid(b.dataset.payBonus)));
         bonusListEl.querySelectorAll("[data-bonus-remove]").forEach(b => b.addEventListener("click", () => markReviewRemoved(b.dataset.bonusRemove)));
+        bonusListEl.querySelectorAll("[data-bonus-slot]").forEach(b => b.addEventListener("click", () => setNoSlot(b.dataset.bonusSlot, b.dataset.off === "1")));
         bonusListEl.querySelectorAll("[data-bonus-proof]").forEach(b => b.addEventListener("click", () => {
           const item = state.history.find(x => String(x.id) === b.dataset.bonusProof);
           if (item) openProofModal(item);
@@ -7008,7 +7032,8 @@ button {
         hasPhoto: r.has_photo,
         isGold: r.is_gold,
         reviewType: r.review_type || (r.is_gold ? "gold" : (r.has_photo ? "photo" : "normal")),
-        hotBonusStatus: r.hot_bonus_status || (r.is_gold ? "pending_pay" : "none"),
+        noSlot: r.hot_bonus_status === "no_slot",
+        hotBonusStatus: r.hot_bonus_status === "no_slot" ? "out_of_fund" : r.hot_bonus_status || (r.is_gold ? "pending_pay" : "none"),
         hotBonusPaidAt: r.hot_bonus_paid_at ? new Date(r.hot_bonus_paid_at).toLocaleDateString("vi-VN") : "",
         weekNum: getWeekNumberForDate(ts),
         submittedAtMs: ts,
