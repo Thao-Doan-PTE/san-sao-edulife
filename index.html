@@ -6008,7 +6008,7 @@ button {
     let newLen = Boolean(item.len30);
     openModal(`
       <div class="row-between" style="margin-bottom:12px">
-        <b style="font-size:16px">Sửa điểm · ${esc(item.customer)}</b>
+        <b style="font-size:16px">${item.status === "removed" ? "Khôi phục" : "Sửa điểm"} · ${esc(item.customer)}</b>
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
       </div>
       <div class="toggle-row">
@@ -6032,7 +6032,7 @@ button {
       modalContent.querySelector("#chg-len-pts").style.color = newLen && newType !== "gold" ? "var(--leaf)" : "var(--ink-40)";
       modalContent.querySelector("#chg-len-pts").textContent = newType === "gold" ? "Đã gồm" : "+5";
       modalContent.querySelectorAll("[data-chg-type]").forEach(b => b.classList.toggle("on", b.dataset.chgType === newType));
-      modalContent.querySelector("#chg-save").textContent = `Lưu · ${calcNew().points} điểm`;
+      modalContent.querySelector("#chg-save").textContent = `${item.status === "removed" ? "Khôi phục" : "Lưu"} · ${calcNew().points} điểm`;
     };
     modalContent.querySelector("#chg-len").addEventListener("click", () => { newLen = !newLen; paint(); });
     modalContent.querySelectorAll("[data-chg-type]").forEach(btn => btn.addEventListener("click", () => { newType = btn.dataset.chgType; paint(); }));
@@ -6050,18 +6050,20 @@ button {
     });
   }
 
-  // Lưu loại bài + mốc 30 chữ + điểm của 1 bài (bài chờ duyệt hoặc đã duyệt). Trả về true nếu đã lưu.
+  // Lưu loại bài + mốc 30 chữ + điểm của 1 bài (chờ duyệt, đã duyệt). Bài "Bị gỡ" thì khôi phục thành hợp lệ. Trả về true nếu đã lưu.
   async function saveReviewScore(item, newLen, newType) {
     const oldType = ["normal", "photo", "gold"].includes(item.reviewType) ? item.reviewType : item.isGold ? "gold" : item.hasPhoto ? "photo" : "normal";
     const typeChanged = newType !== oldType;
-    if (typeChanged && oldType === "gold" && item.hotBonusStatus === "paid") {
+    const restoring = item.status === "removed";
+    const paid50 = item.hotBonusStatus === "paid" || (restoring && item.hotBonusStatus === "need_deduct");
+    if (typeChanged && oldType === "gold" && paid50) {
       showToast("⚠️ Bài này đã chi 50k trà sữa, không đổi sang loại khác được.");
       return false;
     }
     const { points, bonusK, outOfFund } = calcPoints(item.stars, newLen, newType, item.branch, true);
     const oldPoints = item.points;
     const wasApproved = item.status === "approved";
-    const backup = { len30: item.len30, reviewType: item.reviewType, hasPhoto: item.hasPhoto, isGold: item.isGold, points: item.points, bonusK: item.bonusK, hotBonusStatus: item.hotBonusStatus, noSlot: item.noSlot };
+    const backup = { len30: item.len30, reviewType: item.reviewType, hasPhoto: item.hasPhoto, isGold: item.isGold, points: item.points, bonusK: item.bonusK, hotBonusStatus: item.hotBonusStatus, noSlot: item.noSlot, status: item.status, rejectReason: item.rejectReason };
     item.len30 = newLen;
     item.reviewType = newType;
     item.hasPhoto = newType === "photo";
@@ -6073,6 +6075,11 @@ button {
       item.bonusK = bonusK;
       item.hotBonusStatus = newType === "gold" ? (outOfFund ? "out_of_fund" : "pending_pay") : "none";
     }
+    if (restoring) {
+      item.status = "approved";
+      item.rejectReason = "";
+      if (!typeChanged && newType === "gold") { item.noSlot = false; item.hotBonusStatus = paid50 ? "paid" : "pending_pay"; item.bonusK = 50; }
+    }
     if (isCloudMode && sb) {
       const { error } = await sb.from("reviews").update({
         len30: item.len30,
@@ -6082,7 +6089,8 @@ button {
         points: item.points,
         bonus_k: item.bonusK,
         hot_bonus_status: item.hotBonusStatus,
-        ...(backup.noSlot && !item.noSlot ? { hot_bonus_paid_by: null } : {})
+        ...(typeChanged || (restoring && !paid50) ? { hot_bonus_paid_by: null } : {}),
+        ...(restoring ? { status: "approved", reject_reason: "" } : {})
       }).eq("id", item.id);
       if (error) {
         Object.assign(item, backup);
@@ -6092,17 +6100,18 @@ button {
       }
       // Tải lại để điểm tuần của người nộp tính theo số mới (bài đã duyệt thì lưu luôn tổng điểm)
       await syncFromSupabase();
-      if (wasApproved) await cloudUpdateProfileTotals(item.hunterId);
-    } else if (wasApproved && item.counted) {
+      if (wasApproved || restoring) await cloudUpdateProfileTotals(item.hunterId);
+    } else if (restoring || (wasApproved && item.counted)) {
       const hunter = getHunterRowForItem(item);
       if (hunter) {
-        hunter.score = Math.max(0, hunter.score + points - oldPoints);
-        hunter.gold = Math.max(0, (hunter.gold || 0) + (newType === "gold" ? 1 : 0) - (oldType === "gold" ? 1 : 0));
+        hunter.score = Math.max(0, hunter.score + points - (restoring ? 0 : oldPoints));
+        hunter.gold = Math.max(0, (hunter.gold || 0) + (newType === "gold" ? 1 : 0) - (!restoring && oldType === "gold" ? 1 : 0));
+        item.counted = true;
       }
     }
     saveState();
     renderAll();
-    showToast(oldPoints === points ? `Đã lưu · ${points} điểm` : `Đã sửa điểm: ${oldPoints} → ${points}`);
+    showToast(restoring ? `↩️ Đã khôi phục · ${points} điểm` : oldPoints === points ? `Đã lưu · ${points} điểm` : `Đã sửa điểm: ${oldPoints} → ${points}`);
     return true;
   }
 
@@ -6478,6 +6487,10 @@ button {
                   <button type="button" class="btn-soft-amber" style="height:32px" data-adm-type="${item.id}">🔄 Sửa điểm</button>
                   <button type="button" class="btn-reject" style="height:32px;padding:0 10px;font-size:11.5px" data-adm-remove="${item.id}">🗑️ Bị gỡ</button>
                 </span>
+              </div>
+            ` : item.status === "removed" ? `
+              <div style="display:flex;justify-content:flex-end;margin-top:2px">
+                <button type="button" class="btn-soft-amber" style="height:32px" data-adm-type="${item.id}">↩️ Khôi phục</button>
               </div>
             ` : ""}
           </div>
