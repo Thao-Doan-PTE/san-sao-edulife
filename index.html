@@ -6270,14 +6270,18 @@ button {
       { label: "Ảnh mờ / thiếu thông tin", violation: false },
       { label: "Trùng link / trùng người review", violation: false }
     ];
+    // Bài đã loại mà chọn nhầm lý do: đổi lại lý do, số lần vi phạm cộng/trừ theo
+    const editing = item.status === "rejected";
+    const oldReason = item.rejectReason || "";
+    const wasViolation = editing && /\(Vi phạm\)/.test(oldReason);
     openModal(`
       <div class="row-between" style="margin-bottom:12px">
-        <b style="font-size:16px">Từ chối bài ${esc(item.customer)}</b>
+        <b style="font-size:16px">${editing ? "Đổi lý do ·" : "Từ chối bài"} ${esc(item.customer)}</b>
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
       </div>
       <div style="font-size:12.5px;color:var(--ink-60);margin-bottom:10px">Chọn lý do (lý do <b>Vi phạm</b> sẽ tính vào mốc khóa tài khoản lần 2):</div>
       <div style="display:flex;flex-direction:column;gap:8px">
-        ${reasons.map((r, i) => `<button type="button" class="btn-secondary" data-rej-idx="${i}" style="text-align:left;justify-content:flex-start;padding:0 12px;font-size:12.5px">${r.label}</button>`).join("")}
+        ${reasons.map((r, i) => `<button type="button" class="btn-secondary" data-rej-idx="${i}"${editing && r.label === oldReason ? " disabled" : ""} style="text-align:left;justify-content:flex-start;padding:0 12px;font-size:12.5px${editing && r.label === oldReason ? ";opacity:.55" : ""}">${editing && r.label === oldReason ? "✓ " : ""}${r.label}</button>`).join("")}
       </div>
     `);
     let rejectBusy = false;
@@ -6300,11 +6304,12 @@ button {
         let hunter = null;
         forEachHunterRow(hunterId, r => { if (!hunter) hunter = r; });
         let lockedNow = false;
-        if (chosen.violation && hunter) {
-          const newViolations = (hunter.violations || 0) + 1;
+        const vioDelta = (chosen.violation ? 1 : 0) - (wasViolation ? 1 : 0);
+        if (vioDelta && hunter) {
+          const newViolations = Math.max(0, (hunter.violations || 0) + vioDelta);
           const nowLocked = newViolations >= 2;
           lockedNow = nowLocked && !hunter.locked;
-          forEachHunterRow(hunterId, r => { r.violations = newViolations; if (nowLocked) r.locked = true; });
+          forEachHunterRow(hunterId, r => { r.violations = newViolations; if (nowLocked || vioDelta < 0) r.locked = nowLocked; });
           if (hunter.isMe) {
             state.user.violations = newViolations;
             state.user.locked = !!hunter.locked;
@@ -6313,6 +6318,12 @@ button {
             const { error: vErr } = await sb.from("profiles").update({ violations: newViolations, is_locked: !!hunter.locked }).eq("id", hunter.id);
             if (vErr) {
               console.warn("profiles violation update error:", vErr);
+              if (editing) {
+                closeModal();
+                await syncFromSupabase();
+                showToast("❌ Chưa đổi được lý do: " + vErr.message);
+                return;
+              }
               showToast("⚠️ Đã loại bài nhưng KHÔNG lưu được số lần vi phạm: " + vErr.message);
             }
           }
@@ -6333,7 +6344,7 @@ button {
         cloudRejectReview(item, reason);
         showToast(lockedNow
           ? `🔒 Đã loại bài & KHÓA tài khoản ${hunter.name} (vi phạm lần 2)!`
-          : `Đã từ chối bài (${reason})`);
+          : editing ? `Đã đổi lý do (${reason})` : `Đã từ chối bài (${reason})`);
       });
     });
   }
@@ -6536,6 +6547,10 @@ button {
             ` : item.status === "removed" ? `
               <div style="display:flex;justify-content:flex-end;margin-top:2px">
                 <button type="button" class="btn-soft-amber" style="height:32px" data-adm-type="${item.id}">↩️ Khôi phục</button>
+              </div>
+            ` : item.status === "rejected" ? `
+              <div style="display:flex;justify-content:flex-end;margin-top:2px">
+                <button type="button" class="btn-soft-amber" style="height:32px" data-adm-reject="${item.id}">🔄 Đổi lý do</button>
               </div>
             ` : ""}
           </div>
