@@ -3853,10 +3853,10 @@ button {
         <span style="font-size:11.5px;font-weight:800;color:var(--leaf)" class="tabular">${ms.count}/3</span>
       </div>
       <div class="mission-list">${missionHtml}</div>
-      <div>
+      ${inContest(state.user) ? `<div>
         <div class="spin-progress">🎡 Còn <b>${needSpin} điểm</b> nữa là có thêm 1 lượt quay lộc</div>
         <div class="spin-progress-track"><div class="spin-progress-fill" style="width:${(mod / 30 * 100).toFixed(0)}%"></div></div>
-      </div>
+      </div>` : ""}
     `;
     el.querySelectorAll("[data-mission]").forEach(btn => {
       btn.addEventListener("click", () => {
@@ -4095,17 +4095,34 @@ button {
     return getWeekNumberForDate(Date.now());
   }
 
+  // Người trong Ban tổ chức: bài vẫn duyệt được, nhưng không chiếm suất 50k của nhân sự và không có lượt quay
+  function isBtcHunter(hunterId) {
+    const id = String(hunterId || "me");
+    if (id === "me" || id === String(state.user.id)) return !inContest(state.user);
+    return [1, 2, 3, 4].some(w => (state.weeks[w] || []).some(r => String(r.id) === id && !inContest(r)));
+  }
+  // Lượt quay theo điểm tháng của 1 dòng xếp hạng
+  function ticketsOf(p, monthTotal) {
+    return inContest(p) ? getTicketsForScore(monthTotal - getSpinPointsOf(p.id)) : 0;
+  }
+
   const NO_SLOT_NOTE = "BTC bỏ suất";
   function recomputeWeeklyHotBonus() {
     const baseQuota = state.goldMax || 5;
     const summary = {};
     let carryover = 0;
     // Bài BTC bấm "Bỏ suất": vẫn là Review vàng đủ điểm, chỉ không tính vào 5 suất 50k của tuần
-    state.history.forEach(x => { if (x.noSlot && x.status === "approved" && isGoldReview(x)) { x.hotBonusStatus = "out_of_fund"; x.bonusK = 0; } });
+    // Bài vàng của người trong Ban tổ chức cũng vậy (trừ bài đã chi tiền rồi)
+    const btcIds = new Set();
+    [1, 2, 3, 4].forEach(w => (state.weeks[w] || []).forEach(r => { if (!inContest(r)) btcIds.add(String(r.id)); }));
+    state.history.forEach(x => {
+      x.btcOwner = btcIds.has(String(x.hunterId));
+      if ((x.noSlot || (x.btcOwner && x.hotBonusStatus !== "paid")) && x.status === "approved" && isGoldReview(x)) { x.hotBonusStatus = "out_of_fund"; x.bonusK = 0; }
+    });
     for (let w = 1; w <= 4; w++) {
       const quota = baseQuota + carryover;
       const weekGolds = state.history
-        .filter(x => x.status === "approved" && isGoldReview(x) && !x.noSlot && (x.weekNum || 1) === w)
+        .filter(x => x.status === "approved" && isGoldReview(x) && !x.noSlot && (!x.btcOwner || x.hotBonusStatus === "paid") && (x.weekNum || 1) === w)
         .sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0));
       let used = 0;
       weekGolds.forEach(item => {
@@ -4195,6 +4212,7 @@ button {
   }
 
   function getMyRemainingSpins(monthlyScore) {
+    if (!inContest(state.user)) return 0;
     return Math.max(0, getTicketsForScore(getMyReviewPoints(monthlyScore)) - getMySpinCount());
   }
 
@@ -4418,7 +4436,7 @@ button {
     let bonusTag = "";
     if (isGold && item.status === "approved") {
       if (item.hotBonusStatus === "paid") bonusTag = `<span class="gold-tag" style="background:var(--leaf-soft);color:var(--leaf)">Đã chi 🧋 50k</span>`;
-      else if (item.hotBonusStatus === "out_of_fund") bonusTag = `<span class="gold-tag" style="background:var(--ink-06);color:var(--ink-60)">Hết suất tuần</span>`;
+      else if (item.hotBonusStatus === "out_of_fund") bonusTag = `<span class="gold-tag" style="background:var(--ink-06);color:var(--ink-60)">${item.btcOwner ? "BTC không nhận suất" : "Hết suất tuần"}</span>`;
       else bonusTag = `<span class="gold-tag">Chờ chi 🧋 50k</span>`;
     } else if (item.hotBonusStatus === "need_deduct") {
       bonusTag = `<span class="status-badge rejected">Cần trừ 🧋 50k</span>`;
@@ -4629,7 +4647,7 @@ button {
     }
     const points = reviewPoints(s, l30, rt);
     const wkFund = getCurrentWeekHotBonusInfo(); // đã gồm suất dư cộng dồn từ tuần trước
-    const outOfFund = rt === "gold" && wkFund.used >= wkFund.quota;
+    const outOfFund = rt === "gold" && (wkFund.used >= wkFund.quota || (!ignoreCap && !inContest(state.user)));
     const bonusK = (rt === "gold" && !outOfFund) ? 50 : 0;
     return { points, bonusK, overCap: false, lowStar: false, outOfFund };
   }
@@ -4776,7 +4794,7 @@ button {
     const { points, bonusK, overCap, lowStar, outOfFund } = calcPoints();
     let rewardTxt = `+${points} điểm`;
     if (bonusK > 0) rewardTxt += ` · 🧋 trà sữa/cafe ${bonusK}k`;
-    else if (form.reviewType === "gold" && outOfFund && !overCap && !lowStar) rewardTxt += ` · hết suất 🧋 tuần này`;
+    else if (form.reviewType === "gold" && outOfFund && !overCap && !lowStar && inContest(state.user)) rewardTxt += ` · hết suất 🧋 tuần này`;
     if (overCap) rewardTxt = `0 điểm · Cơ sở đã đủ ${getDailyCap()} bài hôm nay`;
     if (lowStar) rewardTxt = `0 điểm · Dưới 4 sao`;
     document.getElementById("reward-preview").textContent = rewardTxt;
@@ -5680,7 +5698,7 @@ button {
       setMascot("prof-mascot-img", "happy");
       setMascot("prof-card-mascot-img", "cheer");
       pCard.className = "mascot-coach-card mood-cheer";
-      pText.textContent = `Cứ 30 điểm = 1 lượt quay lộc (10k–100k hoặc +10 điểm)!`;
+      pText.textContent = inContest(state.user) ? `Cứ 30 điểm = 1 lượt quay lộc (10k–100k hoặc +10 điểm)!` : "Cùng cổ vũ cả 5 đội nhé!";
     } else if (isTop1) {
       setMascot("prof-mascot-img", "celebrate");
       setMascot("prof-card-mascot-img", "celebrate");
@@ -5763,7 +5781,7 @@ button {
           <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
         </div>
         <div class="card" style="background:#FFF6E5;box-shadow:none;font-size:13px;line-height:1.5">
-          Vòng quay đang được BTC cấu hình, tạm thời chưa mở. Lượt quay của bạn (<b>${getTicketsForScore(getMyReviewPoints(totalMonth))} lượt</b>) vẫn được giữ nguyên!
+          Vòng quay đang được BTC cấu hình, tạm thời chưa mở. ${inContest(state.user) ? `Lượt quay của bạn (<b>${getTicketsForScore(getMyReviewPoints(totalMonth))} lượt</b>) vẫn được giữ nguyên!` : ""}
         </div>
         <button class="btn-primary" style="margin-top:14px" onclick="document.getElementById('modal-backdrop').classList.remove('open')">Đóng</button>
       `);
@@ -5780,7 +5798,7 @@ button {
           <img class="mascot-img" id="wheel-mascot-img" src="${remaining > 0 ? MASCOTS.hearteyes : MASCOTS.cheer}" alt="Mascot" style="width:48px;height:48px">
           <div>
             <b style="font-size:16.5px">🎡 Vòng lộc may mắn</b>
-            <div style="font-size:12px;color:var(--ink-60)">Hiện có <b id="wheel-rem-txt" style="color:var(--leaf)">${remaining} lượt</b> · 30 điểm = 1 lượt</div>
+            <div style="font-size:12px;color:var(--ink-60)">${inContest(state.user) ? `Hiện có <b id="wheel-rem-txt" style="color:var(--leaf)">${remaining} lượt</b> · 30 điểm = 1 lượt` : "Ban tổ chức không tham gia quay"}</div>
           </div>
         </div>
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
@@ -5793,7 +5811,7 @@ button {
 
       ${remaining > 0 ? `
         <button class="btn-primary" style="margin-top:10px" id="btn-spin-now">🎰 Quay ngay (dùng 1 lượt)</button>
-      ` : `
+      ` : !inContest(state.user) ? "" : `
         <div style="font-size:12px;color:var(--ink-60);text-align:center;margin-top:6px">
           Cần thêm <b>${toNext} điểm</b> nữa để mở lượt quay tiếp theo!
         </div>
@@ -6061,6 +6079,7 @@ button {
       return false;
     }
     const { points, bonusK, outOfFund } = calcPoints(item.stars, newLen, newType, item.branch, true);
+    const noGift = outOfFund || isBtcHunter(item.hunterId);
     const oldPoints = item.points;
     const wasApproved = item.status === "approved";
     const backup = { len30: item.len30, reviewType: item.reviewType, hasPhoto: item.hasPhoto, isGold: item.isGold, points: item.points, bonusK: item.bonusK, hotBonusStatus: item.hotBonusStatus, noSlot: item.noSlot, status: item.status, rejectReason: item.rejectReason };
@@ -6072,8 +6091,8 @@ button {
     // Giữ nguyên suất trà sữa nếu không đổi loại (tránh bài vàng đang giữ suất bị báo hết suất)
     if (typeChanged) {
       item.noSlot = false;
-      item.bonusK = bonusK;
-      item.hotBonusStatus = newType === "gold" ? (outOfFund ? "out_of_fund" : "pending_pay") : "none";
+      item.bonusK = noGift ? 0 : bonusK;
+      item.hotBonusStatus = newType === "gold" ? (noGift ? "out_of_fund" : "pending_pay") : "none";
     }
     if (restoring) {
       item.status = "approved";
@@ -6332,7 +6351,7 @@ button {
       const tkStatus = (p.locked || (p.violations || 0) >= 2) ? `Khóa (${p.violations || 2} VP)` : "Hoạt động";
       const total = [1, 2, 3, 4].reduce((s, w) => s + weekScore(w, p.id), 0);
       const goldTotal = [1, 2, 3, 4].reduce((s, w) => s + weekGold(w, p.id), 0);
-      rows.push([idx + 1, p.name, unitLabel(p).replace(/\u00a0/g, " "), weekScore(1, p.id), weekScore(2, p.id), weekScore(3, p.id), weekScore(4, p.id), total, goldTotal, getTicketsForScore(total - getSpinPointsOf(p.id)), goldPayout, tkStatus, p.score >= 100 ? "Đạt" : "Chưa đạt"]);
+      rows.push([idx + 1, p.name, unitLabel(p).replace(/\u00a0/g, " "), weekScore(1, p.id), weekScore(2, p.id), weekScore(3, p.id), weekScore(4, p.id), total, goldTotal, ticketsOf(p, total), goldPayout, tkStatus, p.score >= 100 ? "Đạt" : "Chưa đạt"]);
     });
     // Chặn "công thức độc" khi mở bằng Excel (tên bắt đầu bằng = + - @)
     const csvCell = v => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
@@ -6563,7 +6582,7 @@ button {
           <div class="card" style="display:flex;flex-direction:column;gap:8px">
             <div class="row-between">
               <div><b>${esc(item.hunterName || "Thợ săn")}</b> <span style="font-size:12px;color:var(--ink-60)">· ${esc(bLabel(item.branch))} · Tuần ${item.weekNum || 1}</span></div>
-              <b style="color:${item.hotBonusStatus === "out_of_fund" ? "var(--ink-40)" : "#9A5200"};white-space:nowrap">${item.noSlot ? "Không suất" : item.hotBonusStatus === "out_of_fund" ? "Hết suất" : "50.000đ"}</b>
+              <b style="color:${item.hotBonusStatus === "out_of_fund" ? "var(--ink-40)" : "#9A5200"};white-space:nowrap">${item.hotBonusStatus === "out_of_fund" ? (item.noSlot || item.btcOwner ? "Không suất" : "Hết suất") : "50.000đ"}</b>
             </div>
             <div class="row-between" style="font-size:12px;color:var(--ink-60);align-items:flex-start">
               <span>Khách: <b>${esc(item.customer)}</b> · ${esc(item.timeLabel)}</span>
@@ -6572,7 +6591,7 @@ button {
             <div class="row-center" style="gap:14px">
               ${safeUrl(item.mapLink) ? `<a class="text-link" href="${esc(safeUrl(item.mapLink))}" target="_blank" rel="noopener">🔗 Link Maps</a>` : `<span style="font-size:11px;color:var(--danger)">Thiếu link</span>`}
               <button type="button" class="text-link" data-bonus-proof="${item.id}">🖼️ Xem ảnh</button>
-              ${item.status === "approved" && item.noSlot ? `<button type="button" class="text-link" data-bonus-slot="${item.id}" data-off="0">🧋 Trả suất</button>` : item.hotBonusStatus === "pending_pay" ? `<button type="button" class="text-link" data-bonus-slot="${item.id}" data-off="1">🧋 Bỏ suất</button>` : ""}
+              ${item.status === "approved" && item.noSlot && !item.btcOwner ? `<button type="button" class="text-link" data-bonus-slot="${item.id}" data-off="0">🧋 Trả suất</button>` : item.hotBonusStatus === "pending_pay" ? `<button type="button" class="text-link" data-bonus-slot="${item.id}" data-off="1">🧋 Bỏ suất</button>` : ""}
             </div>
             <div class="row-between" style="gap:8px">
               ${item.hotBonusStatus === "paid"
@@ -6580,7 +6599,7 @@ button {
                 : item.hotBonusStatus === "need_deduct"
                   ? `<span class="status-badge rejected">⚠️ Cần trừ 50k (Bài bị gỡ)</span>`
                   : item.hotBonusStatus === "out_of_fund"
-                    ? `<span class="status-badge pending">${item.noSlot ? "BTC bỏ suất" : `Hết suất Tuần ${item.weekNum || 1}`}, vẫn đủ điểm</span>`
+                    ? `<span class="status-badge pending">${item.btcOwner ? "Ban tổ chức không nhận suất" : `${item.noSlot ? "BTC bỏ suất" : `Hết suất Tuần ${item.weekNum || 1}`}, vẫn đủ điểm`}</span>`
                     : `<span class="status-badge pending">Chờ chi 50k</span>`
               }
               <span class="row-center" style="gap:8px">
@@ -6657,7 +6676,7 @@ button {
           </div>
           <div style="text-align:right;flex-shrink:0">
             <b style="color:var(--leaf)" class="tabular">${p.score} / ${monthTotal} điểm</b>
-            <div style="font-size:11.5px;color:var(--ink-60)" class="tabular">${eligibleVnd.toLocaleString("vi-VN")}đ · ${getTicketsForScore(monthTotal - getSpinPointsOf(p.id))} lượt</div>
+            <div style="font-size:11.5px;color:var(--ink-60)" class="tabular">${eligibleVnd.toLocaleString("vi-VN")}đ · ${ticketsOf(p, monthTotal)} lượt</div>
           </div>
         </div>
       `;
@@ -7121,7 +7140,7 @@ button {
       let title, body;
       if (h.status === "approved") {
         title = `✅ BTC đã duyệt bài ${h.customer}`;
-        body = `+${h.points} điểm vào Tuần ${h.weekNum}` + (isGoldReview(h) ? (h.hotBonusStatus === "out_of_fund" ? " · Review vàng (hết suất trà sữa tuần)" : h.hotBonusStatus === "paid" ? " · Đã chi 🧋 50k" : " · Chờ chi 🧋 50k") : "");
+        body = `+${h.points} điểm vào Tuần ${h.weekNum}` + (isGoldReview(h) ? (!inContest(state.user) && h.hotBonusStatus !== "paid" ? " · Review vàng" : h.hotBonusStatus === "out_of_fund" ? " · Review vàng (hết suất trà sữa tuần)" : h.hotBonusStatus === "paid" ? " · Đã chi 🧋 50k" : " · Chờ chi 🧋 50k") : "");
       } else if (h.status === "rejected") {
         title = `❌ Bài ${h.customer} bị loại`;
         body = `Lý do: ${h.rejectReason || "BTC không duyệt"}`;
