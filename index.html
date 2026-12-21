@@ -5216,13 +5216,38 @@ button {
         unit: t.key,
         label: t.label,
         initials: t.initials,
-        total, gold, head, active, target, pct, part, index,
+        total, gold, head, active, target, pct, part, index, members,
         isMine: t.key === state.user.unit
       };
     }).sort((a, b) => (b.index - a.index) || (b.pct - a.pct) || (b.gold - a.gold));
   }
 
+  // Danh sách nhân sự của 1 đội, chỉ Ban tổ chức thấy (điểm không gồm điểm vòng quay, khớp tổng điểm của đội)
+  function teamRosterHtml(team, wk) {
+    const inWeek = x => wk === 0 || (x.weekNum || 1) === wk;
+    const people = team.members.map(m => {
+      const mine = state.history.filter(h => String(h.hunterId) === String(m.id) && inWeek(h));
+      const spin = getWheelSpins().reduce((s, sp) => s + (String(sp.userId) === String(m.id) && (wk === 0 || getWeekNumberForDate(sp.createdAtMs) === wk) ? Number(sp.points) || 0 : 0), 0);
+      return {
+        name: m.name,
+        ok: mine.filter(h => h.status === "approved" && (Number(h.points) || 0) > 0).length,
+        wait: mine.filter(h => h.status === "pending").length,
+        pts: Math.max(0, (m.score || 0) - spin)
+      };
+    }).sort((a, b) => b.pts - a.pts || b.ok - a.ok || b.wait - a.wait || a.name.localeCompare(b.name, "vi"));
+    const missing = team.head - people.length;
+    const row = (left, right, color) => `<div class="row-between" style="gap:10px;font-size:12.5px;line-height:1.35"><span style="min-width:0">${left}</span><span class="tabular" style="white-space:nowrap;font-weight:700;color:${color}">${right}</span></div>`;
+    return `<div style="display:flex;flex-direction:column;gap:6px;margin-top:10px;padding-top:10px;border-top:1px solid var(--ink-06)">
+      ${people.map(p => {
+        const wait = p.wait ? `${p.wait} bài chờ duyệt` : "";
+        return p.ok ? row(esc(p.name), `${p.ok} bài · ${p.pts} điểm${wait ? ` · ${wait}` : ""}`, "var(--leaf)") : row(esc(p.name), wait || "Chưa có bài", "#9A5200");
+      }).join("")}
+      ${missing > 0 ? row(`<span style="color:var(--ink-60)">Chưa vào app</span>`, `${missing} người`, "var(--ink-60)") : ""}
+    </div>`;
+  }
+
   function renderBranchRace() {
+    const showRoster = !inContest(state.user) || state.user.role === "admin";
     const filterEl = document.getElementById("lb-branch-filter");
     filterEl.innerHTML = "";
     const wkName = selectedWeek === 0 ? "cả tháng" : `Tuần ${selectedWeek}`;
@@ -5301,6 +5326,7 @@ button {
         <div class="branch-race-bar">
           <div class="branch-race-fill" style="width:${Math.round(Math.min(b.pct, 1) * 100)}%"></div>
         </div>
+        ${showRoster ? teamRosterHtml(b, selectedWeek) : ""}
       </div>
     `).join("") + `
       <div style="font-size:11.5px;color:var(--ink-60);line-height:1.5;padding:4px 6px 0">
