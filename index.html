@@ -4183,7 +4183,17 @@ button {
     return getWheelSpins().reduce((s, sp) => s + (Number(sp.cashK) || 0), 0);
   }
 
+  // BTC chốt 28/12: các tuần này vòng quay chỉ ra +10 điểm. Quỹ của tuần dồn sang tuần sau như thường lệ.
+  const WHEEL_POINTS_ONLY_WEEKS = [3];
+  function isWheelPointsOnly() {
+    return WHEEL_POINTS_ONLY_WEEKS.includes(getCurrentCampaignWeek());
+  }
+  function getWheelPrizeText() {
+    return isWheelPointsOnly() ? "+10 điểm" : "10k–100k hoặc +10 điểm";
+  }
+
   function getWheelFundLeftK() {
+    if (isWheelPointsOnly()) return 0;
     return Math.max(0, getWheelFundOpenK() - getWheelFundUsedK());
   }
 
@@ -5724,17 +5734,17 @@ button {
       setMascot("prof-mascot-img", "happy");
       setMascot("prof-card-mascot-img", "cheer");
       pCard.className = "mascot-coach-card mood-cheer";
-      pText.textContent = inContest(state.user) ? `Cứ 30 điểm = 1 lượt quay lộc (10k–100k hoặc +10 điểm)!` : "Cùng cổ vũ cả 5 đội nhé!";
+      pText.textContent = inContest(state.user) ? `Cứ 30 điểm = 1 lượt quay lộc (${getWheelPrizeText()})!` : "Cùng cổ vũ cả 5 đội nhé!";
     } else if (isTop1) {
       setMascot("prof-mascot-img", "celebrate");
       setMascot("prof-card-mascot-img", "celebrate");
       pCard.className = "mascot-coach-card mood-celebrate";
-      pText.textContent = `Đang Top 1 và bạn có ${state.user.tickets} lượt quay lộc (10k–100k)!`;
+      pText.textContent = `Đang Top 1 và bạn có ${state.user.tickets} lượt quay lộc (${getWheelPrizeText()})!`;
     } else {
       setMascot("prof-mascot-img", "love");
       setMascot("prof-card-mascot-img", "wow");
       pCard.className = "mascot-coach-card mood-cheer";
-      pText.textContent = `Bạn đang có ${state.user.tickets} lượt quay lộc (10k–100k hoặc +10 điểm)!`;
+      pText.textContent = `Bạn đang có ${state.user.tickets} lượt quay lộc (${getWheelPrizeText()})!`;
     }
   }
 
@@ -5830,6 +5840,7 @@ button {
         <button class="icon-btn" onclick="document.getElementById('modal-backdrop').classList.remove('open')">${SVG.close}</button>
       </div>
 
+      ${isWheelPointsOnly() ? `<div id="wheel-week-note" style="text-align:center;font-size:13px;font-weight:700;color:var(--leaf);margin-bottom:8px">Tuần này mỗi lượt quay được +10 điểm</div>` : ""}
 
       ${buildWheelSvg()}
 
