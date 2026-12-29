@@ -5030,6 +5030,7 @@ button {
   let submittingReview = false;
   document.getElementById("btn-submit-final").addEventListener("click", async () => {
     if (submittingReview) return; // chống bấm 2 lần gửi trùng
+    if (await isStaleBeforeAction(document.getElementById("btn-submit-final"))) return;
     if (!validateSubmitForm()) {
       setWizardStep(1);
       return;
@@ -5883,6 +5884,7 @@ button {
     if (spinBtn) {
       spinBtn.addEventListener("click", async () => {
         if (spinning) return;
+        if (await isStaleBeforeAction(spinBtn)) return;
         const curMe = getMeRow(getCurrentCampaignWeek());
         const curRem = getMyRemainingSpins(getMonthlyTotalScore(curMe.id));
         if (curRem <= 0) {
@@ -6775,7 +6777,12 @@ button {
   // ==================== 7. SUPABASE AUTH & CLOUD SYNC ====================
   const sbCfg = window.EDULIFE_SUPABASE || {};
   const isCloudMode = Boolean(sbCfg.url && sbCfg.anonKey && window.supabase && window.supabase.createClient);
-  const sb = isCloudMode ? window.supabase.createClient(sbCfg.url, sbCfg.anonKey) : null;
+  // Phiên bản app: năm-tháng-ngày + số thứ tự trong ngày. Mỗi lần đưa app lên phải tăng số này
+  // và ghi đúng số đó vào file phien-ban.txt nằm cạnh index.html.
+  const APP_VERSION = 2026122901;
+  const sb = isCloudMode ? window.supabase.createClient(sbCfg.url, sbCfg.anonKey, {
+    global: { headers: { "x-sansao-version": String(APP_VERSION) } } // server từ chối bản cũ dựa vào số này
+  }) : null;
   let currentSession = null;
 
   // Đăng nhập bằng Lark: nhà cung cấp tuỳ chỉnh trên Supabase, đi qua trạm chuyển Edge Function "lark-oauth".
@@ -7363,6 +7370,116 @@ button {
     } catch (e) {}
   }
 
+  // ==================== TỰ CẬP NHẬT BẢN MỚI ====================
+  // App hỏi phien-ban.txt lúc mở, lúc quay lại app, mỗi phút khi đang mở, và ngay trước khi gửi bài / quay.
+  // Có bản mới thì tự tải lại. Bài đang điền dở được cất lại rồi điền trả sau khi tải.
+  const DRAFT_KEY = "sansao_draft";
+  const triedVersion = String(new URLSearchParams(location.search).get("v") || "");
+  let updating = false;
+  let lastVersionCheckMs = 0;
+  let staleVersion = 0; // số bản mới đã biết mà máy này chưa tải
+
+  async function fetchLatestVersion() {
+    const ctl = new AbortController();
+    const timer = setTimeout(() => ctl.abort(), 3000);
+    try {
+      const res = await fetch("phien-ban.txt?t=" + Date.now(), { cache: "no-store", signal: ctl.signal });
+      const txt = res.ok ? (await res.text()).trim() : "";
+      return /^\d{10}$/.test(txt) ? Number(txt) : 0;
+    } catch (e) {
+      return 0; // mất mạng: không chặn, lần sau hỏi lại
+    } finally { clearTimeout(timer); }
+  }
+
+  function saveDraft() {
+    if (!currentSession) return;
+    if (inpLink2) form.mapLink = inpLink2.value.trim();
+    if (inpCust2) form.customer = inpCust2.value.normalize("NFC").trim().replace(/\s+/g, " ");
+    if (!form.mapLink && !form.customer && !form.proofDataUrl) return;
+    const draft = { uid: currentSession.user.id, at: Date.now(), step: currentStep, open: document.getElementById("screen-submit").classList.contains("active"), form: { ...form } };
+    try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); }
+    catch (e) {
+      // Ảnh quá nặng: giữ phần chữ, người nộp chọn lại ảnh
+      draft.form.proofDataUrl = null; draft.form.proofName = "";
+      try { sessionStorage.setItem(DRAFT_KEY, JSON.stringify(draft)); } catch (e2) {}
+    }
+  }
+
+  function restoreDraft() {
+    let d = null;
+    try { d = JSON.parse(sessionStorage.getItem(DRAFT_KEY) || "null"); sessionStorage.removeItem(DRAFT_KEY); } catch (e) {}
+    if (!d || !d.form || !currentSession || d.uid !== currentSession.user.id || Date.now() - d.at > 2 * 3600 * 1000) return;
+    if (inpLink2.value || inpCust2.value || form.proofDataUrl) return; // đã bắt đầu điền bài khác
+    Object.keys(form).forEach(k => { if (d.form[k] !== undefined) form[k] = d.form[k]; });
+    inpLink2.value = form.mapLink;
+    inpCust2.value = form.customer;
+    if (inpHours) inpHours.value = String(form.hoursAgo);
+    if (form.proofDataUrl) {
+      previewImg.src = form.proofDataUrl;
+      previewFilename.textContent = form.proofName;
+      uploadPlaceholder.style.display = "none";
+      uploadPreview.classList.add("show");
+    }
+    if (d.open) switchScreen("submit");
+    setWizardStep(d.step || 1);
+    updateLinkCheckUI();
+    updateCustomerCheckUI();
+    showToast("App đã cập nhật. Bài bạn đang điền vẫn còn đây.", 3600);
+  }
+
+  function loadNewVersion(tag) {
+    saveDraft();
+    location.replace(location.pathname + "?v=" + tag); // đường dẫn mới nên không dính bản lưu tạm trên máy
+  }
+
+  // Đã tự tải lại mà vẫn ra bản cũ: che app lại, không cho dùng tiếp, tránh tải lại liên tục
+  function showUpdateWall(latest) {
+    if (document.getElementById("update-wall")) return;
+    const wall = document.createElement("div");
+    wall.id = "update-wall";
+    wall.style.cssText = "position:fixed;inset:0;z-index:10000;background:var(--mint-light);display:flex;align-items:center;justify-content:center;padding:24px";
+    wall.innerHTML = `
+      <div style="background:#fff;border-radius:20px;padding:24px 20px;max-width:340px;width:100%;text-align:center">
+        <b style="font-size:18px">Đã có bản mới</b>
+        <p style="font-size:14px;color:var(--ink-80);margin:8px 0 16px">Bạn đang mở bản cũ. Tải bản mới để tiếp tục nộp bài và quay.</p>
+        <button type="button" class="btn-primary" id="btn-update-now">Tải bản mới</button>
+      </div>`;
+    document.body.appendChild(wall);
+    document.getElementById("btn-update-now").addEventListener("click", () => loadNewVersion(latest + "-" + Date.now()));
+  }
+
+  // Trả về true nếu đang mở bản cũ (app sẽ tự tải lại)
+  async function checkForUpdate(maxAgeMs) {
+    if (updating) return true;
+    if (maxAgeMs && !staleVersion && Date.now() - lastVersionCheckMs < maxAgeMs) return false;
+    const latest = (await fetchLatestVersion()) || staleVersion;
+    if (latest) lastVersionCheckMs = Date.now();
+    if (updating) return true;
+    if (latest <= APP_VERSION) return false;
+    staleVersion = latest;
+    if (spinning || submittingReview) { setTimeout(checkForUpdate, 5000); return true; } // chờ quay / gửi xong đã
+    updating = true;
+    if (triedVersion.startsWith(String(latest))) { saveDraft(); showUpdateWall(latest); return true; }
+    showToast("Đang cập nhật bản mới...");
+    setTimeout(() => loadNewVersion(latest), 400);
+    return true;
+  }
+
+  async function isStaleBeforeAction(btn) {
+    btn.disabled = true;
+    try { return await checkForUpdate(15000); } finally { btn.disabled = false; }
+  }
+
+  document.addEventListener("visibilitychange", () => { if (document.visibilityState === "visible") checkForUpdate(); });
+  window.addEventListener("pageshow", e => { if (e.persisted) checkForUpdate(); });
+  setInterval(() => { if (document.visibilityState === "visible") checkForUpdate(); }, 60000);
+  // Lúc mở app: đợi đọc xong phiên đăng nhập (Lark trả về trên đường dẫn) rồi mới được tải lại
+  (sb ? sb.auth.getSession().catch(() => null) : Promise.resolve()).then(() => {
+    checkForUpdate().then(stale => {
+      if (!stale && triedVersion) { try { history.replaceState(null, "", location.pathname + location.hash); } catch (e) {} }
+    });
+  });
+
   // Cấu hình Supabase có nhưng thư viện không tải được (mạng chặn CDN) => KHÔNG được rơi về chế độ demo
   const cloudLibMissing = CLOUD_CONFIGURED && !isCloudMode;
   if (cloudLibMissing) {
@@ -7379,7 +7496,7 @@ button {
         openAuthOverlay("Từ giờ chỉ đăng nhập bằng Lark. Bài và điểm ở tài khoản email của bạn sẽ được BTC chuyển sang tài khoản Lark.");
       } else if (data && data.session) {
         currentSession = data.session;
-        syncFromSupabase();
+        syncFromSupabase().then(restoreDraft, restoreDraft);
         subscribeRealtimeReviews();
       } else {
         openAuthOverlay();
