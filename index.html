@@ -6471,15 +6471,19 @@ button {
   const vnd = k => (k * 1000).toLocaleString("vi-VN");
   // Bài còn bị kiểm tra 7 ngày sau khi hết tuần => sau ngày đó số của tuần mới chốt
   const WEEK_FINAL_MS = { 1: "2026-12-28", 2: "2027-01-04", 3: "2027-01-11", 4: "2027-01-18" };
+  // Tuần BTC đã chốt và đã chi: giữ đúng đội nhận giải và các suất đã chi, dù sau đó có bài bị gỡ làm đổi thứ hạng.
+  const SPEND_SETTLED = { 1: "Q10 · Team Dễ" };
   let spendWeek = 0;
 
   function getSpendReport(w) {
+    const settled = SPEND_SETTLED[w];
     recomputeWeeklyHotBonus();
     const nameById = {};
     (state.weeks[w] || []).forEach(r => { nameById[String(r.id)] = r; });
     const teamOf = id => { const r = nameById[String(id)]; return r ? unitLabel(r).replace(/\u00a0/g, " ") : ""; };
-    const top = getBranchRaceStats(w)[0];
-    const team = top && top.index > 0 ? top : null;
+    const race = getBranchRaceStats(w);
+    const top = settled ? race.find(t => t.unit === settled) : race[0];
+    const team = top && (settled || top.index > 0) ? top : null;
     const teamRows = team ? team.members.slice(0, team.head).map(m => ({ name: m.name, k: TEAM_PRIZE_PER_HEAD_K, note: "", status: "" })) : [];
     if (team && team.head > teamRows.length) {
       const n = team.head - teamRows.length;
@@ -6490,8 +6494,9 @@ button {
       .filter(x => isGoldReview(x) && (x.weekNum || 1) === w && ((x.status === "approved" && ["paid", "pending_pay"].includes(x.hotBonusStatus)) || x.hotBonusStatus === "need_deduct"))
       .sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0))
       .map(x => {
-        const back = x.hotBonusStatus === "need_deduct"; // đã chi rồi bài mới bị gỡ: không tính vào tổng, cần thu lại
-        return { name: x.hunterName || "Thợ săn", team: teamOf(x.hunterId), k: back ? 0 : 50, back, note: `Khách ${x.customer}`, status: back ? "Thu lại 50.000" : x.hotBonusStatus === "paid" ? `Đã chi${x.hotBonusPaidAt ? " " + x.hotBonusPaidAt : ""}` : "Chờ chi" };
+        const removed = x.hotBonusStatus === "need_deduct"; // đã chi rồi bài mới bị gỡ
+        const back = removed && !settled; // tuần chưa chốt: không tính vào tổng, cần thu lại
+        return { name: x.hunterName || "Thợ săn", team: teamOf(x.hunterId), k: back ? 0 : 50, back, note: `Khách ${x.customer}${removed && !back ? " · bài bị gỡ sau khi chi" : ""}`, status: back ? "Thu lại 50.000" : removed || x.hotBonusStatus === "paid" ? `Đã chi${x.hotBonusPaidAt ? " " + x.hotBonusPaidAt : ""}` : "Chờ chi" };
       });
     const wheelRows = getWheelSpins()
       .filter(sp => (Number(sp.cashK) || 0) > 0 && getWeekNumberForDate(sp.createdAtMs) === w)
@@ -6503,7 +6508,7 @@ button {
       { title: "Review vàng", sub: "", rows: goldRows, k: sum(goldRows) },
       { title: "Vòng lộc may mắn", sub: "", rows: wheelRows, k: sum(wheelRows) }
     ];
-    return { week: w, groups, k: groups.reduce((t, g) => t + g.k, 0), final: Date.now() >= Date.parse(WEEK_FINAL_MS[w] + "T00:00:00+07:00") };
+    return { week: w, groups, k: groups.reduce((t, g) => t + g.k, 0), final: Boolean(settled) || Date.now() >= Date.parse(WEEK_FINAL_MS[w] + "T00:00:00+07:00") };
   }
 
   function getSpendWeeks() {
@@ -6910,7 +6915,7 @@ button {
   const isCloudMode = Boolean(sbCfg.url && sbCfg.anonKey && window.supabase && window.supabase.createClient);
   // Phiên bản app: năm-tháng-ngày + số thứ tự trong ngày. Mỗi lần đưa app lên phải tăng số này
   // và ghi đúng số đó vào file phien-ban.txt nằm cạnh index.html.
-  const APP_VERSION = 2026123101;
+  const APP_VERSION = 2026123102;
   const sb = isCloudMode ? window.supabase.createClient(sbCfg.url, sbCfg.anonKey, {
     global: { headers: { "x-sansao-version": String(APP_VERSION) } } // server từ chối bản cũ dựa vào số này
   }) : null;
