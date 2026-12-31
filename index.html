@@ -1767,11 +1767,32 @@ button {
   font-size: 10px;
 }
 
-.admin-tabs-4 {
-  grid-template-columns: repeat(4, 1fr);
+.admin-tabs-5 {
+  grid-template-columns: repeat(5, auto);
 }
 
-.admin-tabs-4 .admin-tab {
+.spend-row {
+  display: grid;
+  grid-template-columns: 1.05fr repeat(4, 1fr);
+  gap: 5px;
+  align-items: center;
+  width: 100%;
+  padding: 10px 8px;
+  border-radius: 10px;
+  font-size: 12.5px;
+  text-align: right;
+  color: var(--ink);
+}
+
+.spend-row > :first-child { text-align: left; }
+.spend-row.on { background: var(--mint); }
+.spend-head { padding-bottom: 4px; font-size: 11px; font-weight: 700; color: var(--ink-60); }
+.spend-sum { border-top: 1px solid var(--ink-12); border-radius: 0; font-size: 11.5px; font-weight: 800; }
+
+/* Kế toán: chỉ thấy trang Báo cáo chi */
+#screen-admin.is-accountant .btc-only { display: none; }
+
+.admin-tabs-5 .admin-tab {
   font-size: 11px;
   padding: 9px 3px;
 }
@@ -3010,8 +3031,8 @@ button {
         <span class="row-center" style="gap:10px">
           <span style="font-size:20px">🛡️</span>
           <span style="text-align:left">
-            <b style="display:block;font-size:14px">Trang Admin BTC</b>
-            <span style="font-size:11.5px;color:rgba(255,255,255,0.72)">Duyệt bài, chi trà sữa 50k & xuất Excel</span>
+            <b style="display:block;font-size:14px" id="prof-admin-title">Trang Admin BTC</b>
+            <span style="font-size:11.5px;color:rgba(255,255,255,0.72)" id="prof-admin-sub">Duyệt bài, chi trà sữa 50k & xuất Excel</span>
           </span>
         </span>
         <span class="pending-pill tabular" id="prof-admin-pending">0 chờ duyệt</span>
@@ -3032,12 +3053,12 @@ button {
     <div class="admin-hero">
       <div class="row-between">
         <button class="glass-pill" id="btn-admin-exit" style="height:34px;font-size:12px">← Thợ săn</button>
-        <span class="admin-badge">🛡️ CHẾ ĐỘ ADMIN BTC</span>
+        <span class="admin-badge" id="admin-badge">🛡️ CHẾ ĐỘ ADMIN BTC</span>
       </div>
 
       <div class="row-between" style="margin-top:16px">
         <div>
-          <div style="font-size:21px;font-weight:900;letter-spacing:-0.02em">Quản trị Săn Sao</div>
+          <div style="font-size:21px;font-weight:900;letter-spacing:-0.02em" id="admin-hero-title">Quản trị Săn Sao</div>
           <div style="font-size:12.5px;color:rgba(255,255,255,0.76);margin-top:3px" id="admin-hero-sub">Còn 0 bài đang chờ BTC duyệt nóng!</div>
         </div>
         <div class="mascot-orb bob" style="width:66px;height:66px;padding:3px">
@@ -3045,7 +3066,7 @@ button {
         </div>
       </div>
 
-      <div class="profile-stats">
+      <div class="profile-stats btc-only">
         <div class="p-stat">
           <b class="tabular" id="adm-stat-pending">0</b>
           <span>Chờ duyệt</span>
@@ -3060,11 +3081,12 @@ button {
         </div>
       </div>
 
-      <div class="admin-tabs admin-tabs-4" id="admin-tabs">
+      <div class="admin-tabs admin-tabs-5 btc-only" id="admin-tabs">
         <button class="admin-tab on" data-admin-tab="queue">Duyệt bài</button>
         <button class="admin-tab" data-admin-tab="bonus">🧋 50k</button>
         <button class="admin-tab" data-admin-tab="campaign">Luật & Quỹ</button>
         <button class="admin-tab" data-admin-tab="report">Báo cáo</button>
+        <button class="admin-tab" data-admin-tab="spend">Chi</button>
       </div>
     </div>
 
@@ -3143,6 +3165,19 @@ button {
           <div style="font-weight:800;font-size:14px;margin-bottom:8px">⚡ Mục tiêu chung theo tuần (chỉ để cổ vũ)</div>
           <div style="display:flex;flex-direction:column;gap:8px;font-size:13px" id="adm-milestone-status"></div>
         </div>
+      </div>
+
+      <!-- TAB 5: BÁO CÁO CHI (BTC và Kế toán cùng xem) -->
+      <div class="admin-panel" id="admin-panel-spend">
+        <div class="card" style="padding:14px 8px 8px">
+          <div class="row-between" style="padding:0 8px 8px">
+            <b style="font-size:14px">Tiền quà theo tuần</b>
+            <span class="label-caps">Đơn vị: đồng</span>
+          </div>
+          <div id="spend-table"></div>
+        </div>
+        <div id="spend-detail" style="display:flex;flex-direction:column;gap:12px"></div>
+        <button class="btn-secondary" id="btn-export-spend">Xuất Excel (.csv)</button>
       </div>
 
       <!-- TAB 4: REPORT & CSV EXPORT -->
@@ -3514,6 +3549,7 @@ button {
   function tLabel(k) { const t = teamByKey(k); return t ? t.label : (k === BTC_UNIT ? "Ban tổ chức" : bLabel(k)); }
   // Tên đội của một người (nhận state.user hoặc một dòng bảng xếp hạng)
   function unitLabel(p) {
+    if (p && p.role === "accountant") return "Kế toán";
     if (p && p.unit) return tLabel(p.unit);
     const b = (p && p.branch) || "Hà Nội";
     return bLabel(b) + (b === "Q10" && p && p.role !== "admin" ? " (chưa chọn team)" : "");
@@ -5698,7 +5734,7 @@ button {
     const me = getMeRow(profWk);
     document.getElementById("prof-user-name").textContent = state.user.name;
     document.getElementById("prof-user-av").textContent = getInitials(state.user.name);
-    document.getElementById("prof-user-sub").textContent = !inContest(state.user) ? (state.user.role === "admin" ? "Admin · Ban tổ chức" : "Ban tổ chức") : `${state.user.role === "admin" ? "Admin BTC" : (amSuperHunter() ? "🌟 Siêu săn sao" : "Thợ săn sao")} · ${unitLabel(state.user)}`;
+    document.getElementById("prof-user-sub").textContent = !inContest(state.user) ? (state.user.role === "admin" ? "Admin · Ban tổ chức" : unitLabel(state.user)) : `${state.user.role === "admin" ? "Admin BTC" : (amSuperHunter() ? "🌟 Siêu săn sao" : "Thợ săn sao")} · ${unitLabel(state.user)}`;
     const titleNext = document.getElementById("prof-title-next");
     if (titleNext) {
       const needPts = SUPER_HUNTER_POINTS - getMonthlyTotalScore(me.id);
@@ -5996,8 +6032,12 @@ button {
   let adminTab = "queue";
   let adminStatusFilter = "pending";
 
+  // Kế toán (profiles.role = "accountant"): chỉ xem trang Báo cáo chi. Máy chủ chỉ cho role "admin" ghi dữ liệu.
+  function isAccountant() { return isCloudMode && state.user.role === "accountant"; }
+
   function openAdminScreen() {
-    if (isCloudMode && state.user.role !== "admin") {
+    if (isAccountant()) setAdminTab("spend");
+    else if (isCloudMode && state.user.role !== "admin") {
       showToast("🔒 Chỉ tài khoản BTC mới vào được trang Admin.");
       return;
     }
@@ -6008,12 +6048,16 @@ button {
   document.getElementById("btn-prof-admin").addEventListener("click", openAdminScreen);
   document.getElementById("btn-admin-exit").addEventListener("click", () => switchScreen("home"));
 
+  function setAdminTab(tab) {
+    adminTab = tab;
+    document.querySelectorAll("#admin-tabs .admin-tab").forEach(b => b.classList.toggle("on", b.dataset.adminTab === adminTab));
+    document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
+    document.getElementById("admin-panel-" + adminTab).classList.add("active");
+    document.getElementById("admin-branch-filter").style.display = adminTab === "spend" ? "none" : ""; // giải đội tính chung, không lọc theo cơ sở
+  }
   document.querySelectorAll("#admin-tabs .admin-tab").forEach(btn => {
     btn.addEventListener("click", () => {
-      adminTab = btn.dataset.adminTab;
-      document.querySelectorAll("#admin-tabs .admin-tab").forEach(b => b.classList.toggle("on", b.dataset.adminTab === adminTab));
-      document.querySelectorAll(".admin-panel").forEach(p => p.classList.remove("active"));
-      document.getElementById("admin-panel-" + adminTab).classList.add("active");
+      setAdminTab(btn.dataset.adminTab);
       renderAdmin();
     });
   });
@@ -6403,6 +6447,12 @@ button {
       const goldTotal = [1, 2, 3, 4].reduce((s, w) => s + weekGold(w, p.id), 0);
       rows.push([idx + 1, p.name, unitLabel(p).replace(/\u00a0/g, " "), weekScore(1, p.id), weekScore(2, p.id), weekScore(3, p.id), weekScore(4, p.id), total, goldTotal, ticketsOf(p, total), goldPayout, tkStatus, p.score >= 100 ? "Đạt" : "Chưa đạt"]);
     });
+    const slug = adminBranchFilter === "Tất cả" ? "toan-he-thong" : adminBranchFilter.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, "-");
+    downloadCsv(rows, `bao-cao-san-sao-${slug}.csv`);
+    showToast(`📥 Đã xuất Excel (${adminBranchFilter})!`);
+  });
+
+  function downloadCsv(rows, filename) {
     // Chặn "công thức độc" khi mở bằng Excel (tên bắt đầu bằng = + - @)
     const csvCell = v => { let s = String(v); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
     const csv = "\uFEFF" + rows.map(r => r.map(csvCell).join(",")).join("\n");
@@ -6410,13 +6460,90 @@ button {
     const url = URL.createObjectURL(blob);
     const a = document.createElement("a");
     a.href = url;
-    const slug = adminBranchFilter === "Tất cả" ? "toan-he-thong" : adminBranchFilter.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/đ/g, "d").replace(/\s+/g, "-");
-    a.download = `bao-cao-san-sao-${slug}.csv`;
+    a.download = filename;
     document.body.appendChild(a);
     a.click();
     a.remove();
     URL.revokeObjectURL(url);
-    showToast(`📥 Đã xuất Excel (${adminBranchFilter})!`);
+  }
+
+  // ===== BÁO CÁO CHI: giải đội Nhất + suất Review vàng + vòng quay, theo từng tuần =====
+  const vnd = k => (k * 1000).toLocaleString("vi-VN");
+  // Bài còn bị kiểm tra 7 ngày sau khi hết tuần => sau ngày đó số của tuần mới chốt
+  const WEEK_FINAL_MS = { 1: "2026-12-28", 2: "2027-01-04", 3: "2027-01-11", 4: "2027-01-18" };
+  let spendWeek = 0;
+
+  function getSpendReport(w) {
+    recomputeWeeklyHotBonus();
+    const nameById = {};
+    (state.weeks[w] || []).forEach(r => { nameById[String(r.id)] = r; });
+    const teamOf = id => { const r = nameById[String(id)]; return r ? unitLabel(r).replace(/\u00a0/g, " ") : ""; };
+    const top = getBranchRaceStats(w)[0];
+    const team = top && top.index > 0 ? top : null;
+    const teamRows = team ? team.members.slice(0, team.head).map(m => ({ name: m.name, k: TEAM_PRIZE_PER_HEAD_K, note: "", status: "" })) : [];
+    if (team && team.head > teamRows.length) {
+      const n = team.head - teamRows.length;
+      teamRows.push({ name: `${n} người chưa vào app`, k: n * TEAM_PRIZE_PER_HEAD_K, note: "", status: "" });
+    }
+    teamRows.forEach(r => { r.team = team.label.replace(/\u00a0/g, " "); });
+    const goldRows = state.history
+      .filter(x => isGoldReview(x) && (x.weekNum || 1) === w && ((x.status === "approved" && ["paid", "pending_pay"].includes(x.hotBonusStatus)) || x.hotBonusStatus === "need_deduct"))
+      .sort((a, b) => (a.submittedAtMs || 0) - (b.submittedAtMs || 0))
+      .map(x => {
+        const back = x.hotBonusStatus === "need_deduct"; // đã chi rồi bài mới bị gỡ: không tính vào tổng, cần thu lại
+        return { name: x.hunterName || "Thợ săn", team: teamOf(x.hunterId), k: back ? 0 : 50, back, note: `Khách ${x.customer}`, status: back ? "Thu lại 50.000" : x.hotBonusStatus === "paid" ? `Đã chi${x.hotBonusPaidAt ? " " + x.hotBonusPaidAt : ""}` : "Chờ chi" };
+      });
+    const wheelRows = getWheelSpins()
+      .filter(sp => (Number(sp.cashK) || 0) > 0 && getWeekNumberForDate(sp.createdAtMs) === w)
+      .sort((a, b) => (a.createdAtMs || 0) - (b.createdAtMs || 0))
+      .map(sp => ({ name: sp.userName, team: teamOf(sp.userId), k: Number(sp.cashK), note: `Quay lúc ${sp.createdAt || ""}`, status: sp.paid ? "Đã chi" : "Chờ chi" }));
+    const sum = rows => rows.reduce((t, r) => t + r.k, 0);
+    const groups = [
+      { title: "Đội Nhất", sub: team ? team.label : "", rows: teamRows, k: sum(teamRows) },
+      { title: "Review vàng", sub: "", rows: goldRows, k: sum(goldRows) },
+      { title: "Vòng lộc may mắn", sub: "", rows: wheelRows, k: sum(wheelRows) }
+    ];
+    return { week: w, groups, k: groups.reduce((t, g) => t + g.k, 0), final: Date.now() >= Date.parse(WEEK_FINAL_MS[w] + "T00:00:00+07:00") };
+  }
+
+  function getSpendWeeks() {
+    return [1, 2, 3, 4].filter(w => w <= getCurrentCampaignWeek()).map(getSpendReport);
+  }
+
+  function renderSpend() {
+    const weeks = getSpendWeeks();
+    if (!weeks.some(r => r.week === spendWeek)) spendWeek = Math.max(1, weeks.length - 1); // mặc định mở tuần vừa kết thúc
+    const cells = ks => ks.map(k => `<span class="tabular">${vnd(k)}</span>`).join("");
+    document.getElementById("spend-table").innerHTML = `
+      <div class="spend-row spend-head"><span>Tuần</span><span>Đội Nhất</span><span>Vàng</span><span>Vòng quay</span><span>Tổng</span></div>
+      ${weeks.map(r => `<button type="button" class="spend-row ${r.week === spendWeek ? "on" : ""}" data-spend-week="${r.week}">
+        <span><b>Tuần ${r.week}</b><br><span style="font-size:11px;color:${r.final ? "var(--leaf)" : "#9A5200"}">${r.final ? "Đã chốt" : "Tạm tính"}</span></span>
+        ${cells(r.groups.map(g => g.k))}<b class="tabular">${vnd(r.k)}</b>
+      </button>`).join("")}
+      <div class="spend-row spend-sum"><span>Tổng</span>${cells([0, 1, 2].map(i => weeks.reduce((t, r) => t + r.groups[i].k, 0)))}<span class="tabular">${vnd(weeks.reduce((t, r) => t + r.k, 0))}</span></div>`;
+    document.querySelectorAll("#spend-table [data-spend-week]").forEach(b => b.addEventListener("click", () => {
+      spendWeek = Number(b.dataset.spendWeek);
+      renderSpend();
+    }));
+    const cur = weeks.find(r => r.week === spendWeek);
+    document.getElementById("spend-detail").innerHTML = cur.groups.map(g => `
+      <div class="card" style="padding:14px">
+        <div class="row-between" style="gap:8px;font-size:14px"><b>${g.title} · Tuần ${cur.week}</b><b class="tabular">${vnd(g.k)}</b></div>
+        ${g.sub ? `<div style="font-size:12.5px;color:var(--ink-60);margin-top:2px">${esc(g.sub)}</div>` : ""}
+        ${g.rows.length ? g.rows.map(r => `<div class="row-between" style="gap:10px;padding:8px 0 0;margin-top:8px;border-top:1px solid var(--ink-06);font-size:13px">
+          <div style="min-width:0"><b>${esc(r.name)}</b>${r.note ? `<div style="font-size:11.5px;color:var(--ink-60)">${esc(r.note)}</div>` : ""}</div>
+          <div style="text-align:right;flex-shrink:0"><span class="tabular">${r.back ? "" : vnd(r.k)}</span>${r.status ? `<div style="font-size:11.5px;color:${r.back ? "var(--danger)" : r.status === "Chờ chi" ? "#9A5200" : "var(--leaf)"}">${esc(r.status)}</div>` : ""}</div>
+        </div>`).join("") : `<div style="font-size:12.5px;color:var(--ink-60);margin-top:6px">Chưa có khoản nào.</div>`}
+      </div>`).join("");
+  }
+
+  document.getElementById("btn-export-spend").addEventListener("click", () => {
+    const rows = [["Tuần", "Khoản", "Người nhận", "Đội", "Ghi chú", "Số tiền (VND)", "Trạng thái chi", "Số liệu tuần"]];
+    getSpendWeeks().forEach(r => r.groups.forEach(g => g.rows.forEach(x => {
+      rows.push([`Tuần ${r.week}`, g.title, x.name, x.team, x.note, x.k * 1000, x.status, r.final ? "Đã chốt" : "Tạm tính"]);
+    })));
+    downloadCsv(rows, "bao-cao-chi-san-sao.csv");
+    showToast("Đã xuất Excel báo cáo chi.");
   });
 
   // AI đề xuất điểm trước cho BTC (bảng ai_suggestions, chỉ BTC đọc/ghi). AI chỉ gợi ý, BTC bấm mới duyệt.
@@ -6472,6 +6599,8 @@ button {
   }
 
   function renderAdmin() {
+    if (!isCloudMode || state.user.role !== "hunter") renderSpend();
+    if (isAccountant()) return; // Kế toán chỉ có trang Báo cáo chi
     const pendingList = state.history.filter(x => x.status === "pending");
     const approvedList = state.history.filter(x => x.status === "approved");
 
@@ -6743,13 +6872,15 @@ button {
         openModal(`
           <div style="display:flex;flex-direction:column;gap:12px">
             <div style="font-size:17px;font-weight:900">Đổi đội cho ${esc(p.name)}</div>
-            <div class="np-grid">${TEAMS.map(t => `<button type="button" class="np-branch ${t.key === cur ? "on" : ""}" data-to="${esc(t.key)}">${esc(t.label)}</button>`).join("")}<button type="button" class="np-branch ${cur === BTC_UNIT ? "on" : ""}" data-to="${BTC_UNIT}">Ban tổ chức</button></div>
+            <div class="np-grid">${TEAMS.map(t => `<button type="button" class="np-branch ${t.key === cur ? "on" : ""}" data-to="${esc(t.key)}">${esc(t.label)}</button>`).join("")}<button type="button" class="np-branch ${cur === BTC_UNIT && p.role !== "accountant" ? "on" : ""}" data-to="${BTC_UNIT}">Ban tổ chức</button>${p.role === "admin" ? "" : `<button type="button" class="np-branch ${p.role === "accountant" ? "on" : ""}" data-to="${BTC_UNIT}" data-role="accountant">Kế toán (chỉ xem báo cáo chi)</button>`}</div>
           </div>`);
         modalContent.querySelectorAll("[data-to]").forEach(b => b.addEventListener("click", async () => {
-          const { data, error } = await sb.from("profiles").update({ branch: b.dataset.to }).eq("id", p.id).select("branch").maybeSingle();
-          if (error || !data) { showToast("❌ Chưa đổi được đội: " + ((error && error.message) || "máy chủ không lưu")); return; }
+          const change = { branch: b.dataset.to };
+          if (p.role !== "admin") change.role = b.dataset.role || "hunter"; // quyền admin không đổi ở đây
+          const { data, error } = await sb.from("profiles").update(change).eq("id", p.id).select("branch, role").maybeSingle();
+          if (error || !data || (change.role && data.role !== change.role)) { showToast("❌ Chưa lưu được: " + ((error && error.message) || "máy chủ không lưu"), 6000); return; }
           closeModal();
-          showToast(`Đã chuyển ${p.name} sang ${tLabel(b.dataset.to)}`);
+          showToast(`Đã chuyển ${p.name} sang ${change.role === "accountant" ? "Kế toán" : tLabel(b.dataset.to)}`);
           syncFromSupabase();
         }));
       });
@@ -6779,7 +6910,7 @@ button {
   const isCloudMode = Boolean(sbCfg.url && sbCfg.anonKey && window.supabase && window.supabase.createClient);
   // Phiên bản app: năm-tháng-ngày + số thứ tự trong ngày. Mỗi lần đưa app lên phải tăng số này
   // và ghi đúng số đó vào file phien-ban.txt nằm cạnh index.html.
-  const APP_VERSION = 2026122901;
+  const APP_VERSION = 2026123101;
   const sb = isCloudMode ? window.supabase.createClient(sbCfg.url, sbCfg.anonKey, {
     global: { headers: { "x-sansao-version": String(APP_VERSION) } } // server từ chối bản cũ dựa vào số này
   }) : null;
@@ -6867,7 +6998,7 @@ button {
             <input id="np-name" class="field-input" type="text" autocomplete="name" value="${esc(defaultName)}">
           </div>
           <div class="label-caps">Cơ sở và team</div>
-          <div class="np-grid" id="np-teams" style="grid-template-columns:1fr">${TEAMS.map(t => `<button type="button" class="np-branch" data-u="${esc(t.key)}">${esc(t.label)}</button>`).join("")}${isAdmin ? `<button type="button" class="np-branch" data-u="${BTC_UNIT}">Ban tổ chức (không tính vào đội)</button>` : ""}</div>
+          <div class="np-grid" id="np-teams" style="grid-template-columns:1fr">${TEAMS.map(t => `<button type="button" class="np-branch" data-u="${esc(t.key)}">${esc(t.label)}</button>`).join("")}${isAdmin ? `<button type="button" class="np-branch" data-u="${BTC_UNIT}">Ban tổ chức (không tính vào đội)</button>` : `<button type="button" class="np-branch" data-u="${BTC_UNIT}">Kế toán (không tính vào đội)</button>`}</div>
           <div style="font-size:12.5px;color:var(--ink-60);line-height:1.45">Chỉ chọn <b>một lần</b>, điểm của bạn góp cho đội này. Chọn sai thì báo admin để đổi.</div>
           <div class="auth-error" id="np-error"></div>
           <button type="button" class="btn-primary" id="np-ok">Bắt đầu săn sao</button>
@@ -7088,7 +7219,7 @@ button {
       branch: myUnit.branch,
       unit: myUnit.unit,
       email: (myProf && myProf.email) || uEmail,
-      role: ((myProf && myProf.role === "admin") || isAdminEmail) ? "admin" : "hunter",
+      role: ((myProf && myProf.role === "admin") || isAdminEmail) ? "admin" : (myProf && myProf.role === "accountant") ? "accountant" : "hunter",
       violations: (myProf && myProf.violations) || 0,
       locked: Boolean(myProf && (myProf.is_locked || (myProf.violations || 0) >= 2)),
       tickets: 0
@@ -7228,8 +7359,24 @@ button {
     const canAdmin = !isCloudMode || state.user.role === "admin";
     const hdrBtn = document.getElementById("btn-header-admin");
     const profBtn = document.getElementById("btn-prof-admin");
-    if (hdrBtn) hdrBtn.style.display = canAdmin ? "inline-flex" : "none";
-    if (profBtn) profBtn.style.display = canAdmin ? "flex" : "none";
+    const acc = isAccountant();
+    if (hdrBtn) {
+      hdrBtn.style.display = canAdmin || acc ? "inline-flex" : "none";
+      hdrBtn.title = acc ? "Báo cáo chi" : "Trang Admin BTC";
+      hdrBtn.setAttribute("aria-label", acc ? "Mở Báo cáo chi" : "Mở trang Admin BTC");
+      hdrBtn.firstElementChild.textContent = acc ? "🧾" : "🛡️";
+    }
+    if (profBtn) profBtn.style.display = canAdmin || acc ? "flex" : "none";
+    document.getElementById("screen-admin").classList.toggle("is-accountant", acc);
+    document.getElementById("admin-badge").textContent = acc ? "KẾ TOÁN" : "🛡️ CHẾ ĐỘ ADMIN BTC";
+    document.getElementById("admin-hero-title").textContent = acc ? "Báo cáo chi" : "Quản trị Săn Sao";
+    document.getElementById("prof-admin-title").textContent = acc ? "Báo cáo chi" : "Trang Admin BTC";
+    document.getElementById("prof-admin-sub").textContent = acc ? "Tiền quà Săn Sao theo từng tuần" : "Duyệt bài, chi trà sữa 50k & xuất Excel";
+    document.getElementById("prof-admin-pending").style.display = acc ? "none" : "";
+    if (acc) {
+      document.getElementById("admin-hero-sub").textContent = "Tiền quà Săn Sao theo từng tuần";
+      document.getElementById("admin-pending-dot").style.display = "none";
+    }
   }
 
   // Cloud helper hooks for Submit, Approve, Reject, Campaign
