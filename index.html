@@ -4394,7 +4394,7 @@ button {
     const scopeSuffix = scope === "branch" ? ` tại ${myTeam}` : " toàn hệ thống";
     const rankNote = document.getElementById("home-rank-note");
     if (isBtc) {
-      rankNote.innerHTML = `<b>Ban tổ chức</b>, không tính vào đội nào`;
+      rankNote.innerHTML = `<b>${tLabel(state.user.unit)}</b>, không tính vào đội nào`;
     } else if (me.score === 0) {
       rankNote.innerHTML = `Nộp review đầu tiên để ghi tên lên Bảng vinh danh <b>${myTeam}</b> nhé!`;
     } else if (meIdx === 0) {
@@ -6918,7 +6918,7 @@ button {
   const isCloudMode = Boolean(sbCfg.url && sbCfg.anonKey && window.supabase && window.supabase.createClient);
   // Phiên bản app: năm-tháng-ngày + số thứ tự trong ngày. Mỗi lần đưa app lên phải tăng số này
   // và ghi đúng số đó vào file phien-ban.txt nằm cạnh index.html.
-  const APP_VERSION = 2026123103;
+  const APP_VERSION = 2026123104;
   const sb = isCloudMode ? window.supabase.createClient(sbCfg.url, sbCfg.anonKey, {
     global: { headers: { "x-sansao-version": String(APP_VERSION) } } // server từ chối bản cũ dựa vào số này
   }) : null;
